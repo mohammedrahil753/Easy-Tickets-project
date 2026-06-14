@@ -1,0 +1,532 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Tickets - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+ 
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+        html { scroll-behavior: smooth; }
+ 
+        /* ── NAVBAR (exact from home.html) ── */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 0;
+            padding: 0 20px;
+            background-color: navy;
+            color: #fff;
+            height: 80px;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+ 
+        /* ── HERO ── */
+        .hero {
+            background: linear-gradient(135deg, #000010 0%, #000080 55%, #000010 100%);
+            padding: 60px 20px 40px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        .hero h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem; color: #776a6ace; letter-spacing: 2px;
+        }
+        .hero p {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem; color: #ccc; margin-top: 10px;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+ 
+        /* ── SEARCH FORM ── */
+        .search-section {
+            padding: 40px 20px 30px;
+            max-width: 900px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out 0.35s both;
+        }
+        .trip-radio {
+            display: flex; gap: 30px; justify-content: center; margin-bottom: 22px;
+        }
+        .trip-radio label {
+            font-family: 'Dancing Script', cursive; font-size: 19px; color: #fff;
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+        }
+        .trip-radio input[type="radio"] { accent-color: #d3a307; width: 17px; height: 17px; }
+        .form-card {
+            background: #0a0a2a; border: 1px solid #1a1a4d;
+            border-radius: 16px; padding: 30px;
+            box-shadow: 0 0 35px rgba(0,0,160,0.25);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 18px; margin-bottom: 18px; }
+        .form-row-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+        .form-group { display: flex; flex-direction: column; gap: 7px; }
+        .form-group label { font-family: 'Dancing Script', cursive; font-size: 17px; color: #d3a307; }
+        .form-group input, .form-group select {
+            background: #111130; border: 1px solid #2a2a5a; border-radius: 8px;
+            color: #fff; padding: 10px 14px; font-size: 15px; outline: none;
+            transition: border-color 0.3s; width: 100%;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #776a6ace; }
+        .form-group select option { background: #111130; }
+ 
+        /* quota chips */
+        .quota-row {
+            display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+        }
+        .quota-chip {
+            padding: 7px 18px;
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 20px;
+            color: #aaa;
+            font-family: 'Dancing Script', cursive;
+            font-size: 15px;
+            cursor: pointer;
+        }
+        .quota-chip.active { background: navy; border-color: #776a6ace; color: #fff; }
+ 
+        .search-btn {
+            width: 100%; padding: 14px; background: navy; color: #fff; border: none;
+            border-radius: 10px; font-family: 'Dancing Script', cursive; font-size: 22px;
+            cursor: pointer; margin-top: 6px; transition: background 0.3s, transform 0.2s;
+            text-align: center; display: block; text-decoration: none;
+        }
+        .search-btn:hover { background: #0000cd; transform: translateY(-2px); color: #fff; }
+ 
+        /* ── SECTION ── */
+        .section { padding: 50px 30px 30px; max-width: 1100px; margin: 0 auto; }
+        .section-title {
+            font-family: 'Dancing Script', cursive; font-size: 2.2rem; color: #fff;
+            margin-bottom: 28px; border-left: 4px solid #d3a307; padding-left: 14px;
+        }
+ 
+        /* ── CLASSES ── */
+        .classes-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
+        }
+        .class-card {
+            background: #0a0a2a; border: 1px solid #1a1a4d; border-radius: 12px;
+            padding: 20px 14px; text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; cursor: default;
+        }
+        .class-card:hover {
+            transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,160,0.4);
+            border-color: #d3a307;
+        }
+        .class-card .c-icon { font-size: 2rem; margin-bottom: 8px; }
+        .class-card h5 { font-family: 'Dancing Script', cursive; font-size: 1rem; color: #d3a307; }
+        .class-card p { font-size: 0.78rem; color: #888; margin-top: 5px; }
+        .class-card .fare { font-size: 0.9rem; color: #4caf50; margin-top: 7px; }
+ 
+        /* ── POPULAR TRAINS ── */
+        .trains-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
+        }
+        .train-card {
+            background: #0a0a2a; border: 1px solid #1a1a4d; border-radius: 14px;
+            padding: 20px; transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s; cursor: default;
+        }
+        .train-card:hover {
+            transform: translateY(-6px); box-shadow: 0 12px 28px rgba(0,0,160,0.4);
+            border-color: #776a6ace;
+        }
+        .train-card h4 { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #d3a307; margin-bottom: 5px; }
+        .train-card .t-name { font-size: 0.82rem; color: #aaa; }
+        .train-card .t-details {
+            display: flex; justify-content: space-between; margin-top: 12px;
+        }
+        .train-card .t-duration { font-size: 0.82rem; color: #888; }
+        .train-card .t-price { font-size: 1rem; color: #4caf50; font-weight: bold; }
+ 
+        /* ── FEATURES ── */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 18px;
+        }
+        .feat-card {
+            background: #0a0a2a; border: 1px solid #1a1a4d; border-radius: 14px;
+            padding: 24px 18px; text-align: center;
+        }
+        .feat-card .f-icon { font-size: 2.4rem; margin-bottom: 12px; }
+        .feat-card h5 { font-family: 'Dancing Script', cursive; font-size: 1.15rem; color: #d3a307; }
+        .feat-card p { font-size: 0.82rem; color: #aaa; margin-top: 7px; line-height: 1.5; }
+ 
+        /* ── REVIEWS ── */
+        .reviews-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px;
+        }
+        .review-card {
+            background: #0a0a2a; border: 1px solid #1a1a4d; border-radius: 14px; padding: 22px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .review-card:hover { transform: translateY(-4px); box-shadow: 0 10px 25px rgba(0,0,140,0.35); }
+        .review-card .rev-stars { color: #d3a307; font-size: 1.1rem; margin-bottom: 10px; }
+        .review-card p { font-family: 'Dancing Script', cursive; font-size: 1rem; color: #ccc; line-height: 1.6; }
+        .review-card .rev-name { font-family: 'Dancing Script', cursive; font-size: 1rem; color: #776a6ace; margin-top: 14px; }
+        .review-card .rev-route { font-size: 0.78rem; color: #666; margin-top: 3px; }
+ 
+        /* ── DIVIDER ── */
+        .divider { border: none; border-top: 1px solid #1a1a4d; margin: 0 30px; }
+ 
+        /* ── FOOTER (exact from home.html) ── */
+        .footer {
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 10px 20px; background-color: navy; color: #fff; margin-top: 26px;
+            animation: footerFadeIn 0.6s ease-out;
+        }
+        @keyframes footerFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 6px; color: #fff; text-decoration: none; transition: all 0.3s ease; position: relative;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+ 
+        /* ── RESPONSIVE ── */
+        @media (max-width: 767px) {
+            .navbar { height: 60px; padding: 0 10px; }
+            .logo img { height: 30px; }
+            .connect h3 { font-size: 22px; }
+            .hero h1 { font-size: 2rem; }
+            .form-row, .form-row-3, .form-row-4 { grid-template-columns: 1fr; }
+            .section { padding: 35px 15px 20px; }
+            .section-title { font-size: 1.7rem; }
+        }
+        @media (max-width: 480px) { .navbar { height: 50px; } .hero h1 { font-size: 1.6rem; } }
+    </style>
+</head>
+<body>
+ 
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🚆 Train Tickets</h3></div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+            </a>
+        </div>
+    </div>
+ 
+    <!-- HERO -->
+    <div class="hero">
+        <h1>Book Train Tickets</h1>
+        <p>All Indian Railways trains &nbsp;·&nbsp; Live seat availability &nbsp;·&nbsp; Tatkal booking</p>
+    </div>
+ 
+    <!-- SEARCH FORM -->
+    <div class="search-section">
+        <div class="trip-radio">
+            <label><input type="radio" name="trip" checked> One Way</label>
+            <label><input type="radio" name="trip"> Round Trip</label>
+        </div>
+        <form class="form-card" action="{% url 'searchtrain' %}" method="get">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>🚉 From Station</label>
+                    <input type="text" name="from" placeholder="City or station name" list="stations" required>
+                </div>
+                <div class="form-group">
+                    <label>🚉 To Station</label>
+                    <input type="text" name="to" placeholder="City or station name" list="stations" required>
+                </div>
+            </div>
+            <datalist id="stations">
+                <option value="Mumbai CST (CSTM)"><option value="New Delhi (NDLS)">
+                <option value="Bangalore (SBC)"><option value="Chennai Central (MAS)">
+                <option value="Hyderabad (HYB)"><option value="Pune (PUNE)">
+                <option value="Kolkata Howrah (HWH)"><option value="Ahmedabad (ADI)">
+                <option value="Jaipur (JP)"><option value="Kochi (ERS)">
+                <option value="Thiruvananthapuram (TVC)"><option value="Kozhikode (CLT)">
+                <option value="Thrissur (TCR)"><option value="Coimbatore (CBE)">
+            </datalist>
+            <div class="form-row-3">
+                <div class="form-group">
+                    <label>📅 Journey Date</label>
+                    <input type="date" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label>🎒 Travel Class</label>
+                    <select name="class">
+                        <option>All Classes</option>
+                        <option>1A – First AC</option>
+                        <option>2A – Second AC</option>
+                        <option>3A – Third AC</option>
+                        <option>SL – Sleeper</option>
+                        <option>CC – Chair Car</option>
+                        <option>2S – Second Sitting</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>👥 Passengers</label>
+                    <select name="passengers">
+                        <option>1 Passenger</option>
+                        <option>2 Passengers</option>
+                        <option>3 Passengers</option>
+                        <option>4 Passengers</option>
+                        <option>5 Passengers</option>
+                        <option>6 Passengers</option>
+                    </select>
+                </div>
+            </div>
+            <p style="font-family:'Dancing Script',cursive;color:#aaa;font-size:15px;margin-bottom:10px;">Quota:</p>
+            <div class="quota-row">
+                <span class="quota-chip active">General</span>
+                <span class="quota-chip">Ladies</span>
+                <span class="quota-chip">Senior Citizen</span>
+                <span class="quota-chip">Tatkal</span>
+                <span class="quota-chip">Premium Tatkal</span>
+                <span class="quota-chip">Defence</span>
+            </div>
+            <button type="submit" class="search-btn">🔍 Search Trains</button>
+        </form>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- TRAVEL CLASSES -->
+    <div class="section">
+        <h2 class="section-title">Travel Classes</h2>
+        <div class="classes-grid">
+            <div class="class-card">
+                <div class="c-icon">👑</div>
+                <h5>1A – First AC</h5>
+                <p>Private cabins · Bedding included</p>
+                <div class="fare">From ₹2,500</div>
+            </div>
+            <div class="class-card">
+                <div class="c-icon">🛏️</div>
+                <h5>2A – Second AC</h5>
+                <p>4-berth coupe · Curtains</p>
+                <div class="fare">From ₹1,400</div>
+            </div>
+            <div class="class-card">
+                <div class="c-icon">🛌</div>
+                <h5>3A – Third AC</h5>
+                <p>6-berth bay · Most popular</p>
+                <div class="fare">From ₹900</div>
+            </div>
+            <div class="class-card">
+                <div class="c-icon">😴</div>
+                <h5>SL – Sleeper</h5>
+                <p>Budget sleeper · No AC</p>
+                <div class="fare">From ₹350</div>
+            </div>
+            <div class="class-card">
+                <div class="c-icon">💺</div>
+                <h5>CC – Chair Car</h5>
+                <p>Day trains · Reclining seats</p>
+                <div class="fare">From ₹500</div>
+            </div>
+            <div class="class-card">
+                <div class="c-icon">🪑</div>
+                <h5>2S – Second Sitting</h5>
+                <p>Budget seating · Short trips</p>
+                <div class="fare">From ₹100</div>
+            </div>
+        </div>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- POPULAR TRAINS -->
+    <div class="section">
+        <h2 class="section-title">Popular Train Routes</h2>
+        <div class="trains-grid">
+            <div class="train-card">
+                <h4>Mumbai → New Delhi</h4>
+                <div class="t-name">🚆 Rajdhani Express (12951)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 16h 35m</span>
+                    <span class="t-price">From ₹1,450</span>
+                </div>
+            </div>
+            <div class="train-card">
+                <h4>Bangalore → Chennai</h4>
+                <div class="t-name">🚆 Shatabdi Express (12027)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 5h 30m</span>
+                    <span class="t-price">From ₹565</span>
+                </div>
+            </div>
+            <div class="train-card">
+                <h4>Delhi → Jaipur</h4>
+                <div class="t-name">🚆 Shatabdi Express (12015)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 4h 40m</span>
+                    <span class="t-price">From ₹485</span>
+                </div>
+            </div>
+            <div class="train-card">
+                <h4>Kochi → Trivandrum</h4>
+                <div class="t-name">🚆 Jan Shatabdi (12081)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 3h 50m</span>
+                    <span class="t-price">From ₹185</span>
+                </div>
+            </div>
+            <div class="train-card">
+                <h4>Mumbai → Pune</h4>
+                <div class="t-name">🚆 Deccan Queen (12123)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 3h 15m</span>
+                    <span class="t-price">From ₹165</span>
+                </div>
+            </div>
+            <div class="train-card">
+                <h4>Chennai → Hyderabad</h4>
+                <div class="t-name">🚆 Charminar Express (12760)</div>
+                <div class="t-details">
+                    <span class="t-duration">⏱ 13h 25m</span>
+                    <span class="t-price">From ₹420</span>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- WHY BOOK WITH US -->
+    <div class="section">
+        <h2 class="section-title">Why Book with Easy Tickets?</h2>
+        <div class="features-grid">
+            <div class="feat-card">
+                <div class="f-icon">🚆</div>
+                <h5>All Trains Listed</h5>
+                <p>Full Indian Railways schedule with real-time seat availability.</p>
+            </div>
+            <div class="feat-card">
+                <div class="f-icon">📊</div>
+                <h5>Waitlist Prediction</h5>
+                <p>Know your waitlist confirmation chances before booking.</p>
+            </div>
+            <div class="feat-card">
+                <div class="f-icon">🔔</div>
+                <h5>PNR Alerts</h5>
+                <p>Instant SMS and email when your PNR status changes.</p>
+            </div>
+            <div class="feat-card">
+                <div class="f-icon">🎟️</div>
+                <h5>Tatkal Booking</h5>
+                <p>Book Tatkal and Premium Tatkal tickets with zero service fee.</p>
+            </div>
+            <div class="feat-card">
+                <div class="f-icon">🔄</div>
+                <h5>Free Cancellation</h5>
+                <p>Cancel before chart preparation for instant refunds.</p>
+            </div>
+            <div class="feat-card">
+                <div class="f-icon">🛡️</div>
+                <h5>Travel Insurance</h5>
+                <p>Optional full-trip coverage available at just ₹35.</p>
+            </div>
+        </div>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- REVIEWS -->
+    <div class="section">
+        <h2 class="section-title">What Travellers Say</h2>
+        <div class="reviews-grid">
+            <div class="review-card">
+                <div class="rev-stars">★★★★★</div>
+                <p>"Tatkal booking was super smooth. Got confirmed tickets in seconds and the PNR alert came instantly!"</p>
+                <div class="rev-name">— Deepak Pillai</div>
+                <div class="rev-route">Kochi → Mumbai</div>
+            </div>
+            <div class="review-card">
+                <div class="rev-stars">★★★★★</div>
+                <p>"The waitlist prediction feature is so accurate. Saved me from booking a hopeless ticket. Great platform!"</p>
+                <div class="rev-name">— Meera Krishnan</div>
+                <div class="rev-route">Chennai → Bangalore</div>
+            </div>
+            <div class="review-card">
+                <div class="rev-stars">★★★★☆</div>
+                <p>"Zero convenience fee is real. No surprises at checkout. Booked 3A from Delhi to Jaipur for a family of 4."</p>
+                <div class="rev-name">— Vikram Singh</div>
+                <div class="rev-route">Delhi → Jaipur</div>
+            </div>
+            <div class="review-card">
+                <div class="rev-stars">★★★★★</div>
+                <p>"Instant refund after cancellation. No chasing customer care. This is how booking should work!"</p>
+                <div class="rev-name">— Anjali Thomas</div>
+                <div class="rev-route">Thiruvananthapuram → Kozhikode</div>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- FOOTER (exact from home.html) -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+ 
+</body>
+</html>

@@ -1,0 +1,744 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Tickets - Home</title>
+    <!-- Bootstrap 5 CSS CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out forwards;
+            overflow-x: hidden;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar-custom {
+            background-color: navy;
+            padding: 10px 20px;
+            min-height: 80px;
+            animation: slideDown 0.6s ease-out forwards;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; }
+        
+        .nav-links-custom {
+            display: flex;
+            gap: 40px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+        .nav-links-custom li a {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+        .nav-links-custom li a img {
+            height: 35px;
+            transition: transform 0.3s ease;
+        }
+        .nav-links-custom li a:hover h3 {
+            color: #d3a307;
+        }
+        .nav-links-custom li a:hover img {
+            transform: translateY(-3px);
+        }
+        .nav-links-custom h3 {
+            margin: 0;
+            font-size: 24px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .profile-custom a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile-custom a:hover {
+            color: #d3a307;
+            transform: translateY(-3px);
+        }
+        .profile-custom h3 {
+            margin: 0;
+            font-size: 22px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* HERO & CONTENT */
+        .hero-section {
+            padding: 40px 0;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .hero-text h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+        }
+        .hero-text p {
+            color: #ccc;
+            font-size: 1.05rem;
+            line-height: 1.6;
+            text-align: justify;
+        }
+        .hero-image img {
+            width: 100%;
+            max-width: 450px;
+            height: auto;
+            border-radius: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .hero-image img:hover {
+            transform: scale(1.02);
+            box-shadow: 0 12px 30px rgba(0, 0, 140, 0.2);
+        }
+
+        /* SERVICES */
+        .services-section {
+            padding: 40px 0;
+        }
+        .services-section h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #d3a307;
+            margin-bottom: 30px;
+        }
+        .service-category h3 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #fff;
+            margin-bottom: 15px;
+        }
+        .service-desc {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.15rem;
+            color: #ccc;
+            line-height: 1.6;
+            text-align: justify;
+            margin-top: 15px;
+            margin-bottom: 40px;
+        }
+
+        /* SCROLLABLE HORIZONTAL GALLERY */
+        .column {
+            display: flex;
+            gap: 15px;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 15px 5px;
+            scroll-behavior: smooth;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(211, 163, 7, 0.3) transparent;
+        }
+        .column::-webkit-scrollbar {
+            height: 8px;
+        }
+        .column::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .column::-webkit-scrollbar-thumb {
+            background: rgba(211, 163, 7, 0.3);
+            border-radius: 4px;
+        }
+        .column1 {
+            flex: 0 0 auto;
+        }
+        .column1 img {
+            width: 200px;
+            height: 150px;
+            border-radius: 10px;
+            object-fit: cover;
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            will-change: transform;
+        }
+        .column1:hover img {
+            transform: scale(1.08) translateY(-6px);
+            box-shadow: 0 10px 20px rgba(0, 0, 140, 0.4);
+        }
+
+        /* WHY CHOOSE US */
+        .whyus-section {
+            padding: 40px 0;
+        }
+        .whyus-card {
+            background: rgba(10, 10, 35, 0.6);
+            backdrop-filter: blur(8px);
+            border: 1px solid #1a1a4d;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        .whyus-card:hover {
+            transform: translateY(-5px);
+            border-color: #d3a307;
+            box-shadow: 0 8px 20px rgba(0, 0, 140, 0.25);
+            background: rgba(16, 16, 50, 0.8);
+        }
+        .whyus-card .card-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #d3a307;
+            font-weight: bold;
+        }
+        .whyus-card .card-text {
+            color: #ccc;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* FAQ ACCORDION OVERRIDES */
+        .faq-section {
+            padding: 40px 0;
+        }
+        .faq-section h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #d3a307;
+            margin-bottom: 35px;
+        }
+        .accordion-item-custom {
+            background: rgba(10, 10, 35, 0.5) !important;
+            border: 1px solid #1a1a4d !important;
+            border-radius: 8px !important;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        .accordion-item-custom:hover {
+            border-color: #d3a307 !important;
+            box-shadow: 0 4px 15px rgba(211, 163, 7, 0.15);
+        }
+        .accordion-button-custom {
+            background-color: #111130 !important;
+            color: #fff !important;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem !important;
+            font-weight: bold !important;
+            padding: 15px 20px !important;
+            box-shadow: none !important;
+            border: 0 !important;
+        }
+        .accordion-button-custom:not(.collapsed) {
+            background-color: #1a1a4d !important;
+            color: #d3a307 !important;
+        }
+        .accordion-button-custom::after {
+            filter: invert(1);
+        }
+        .accordion-body-custom {
+            color: #ddd !important;
+            line-height: 1.6;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.15rem;
+            padding: 20px !important;
+            background: #0a0a20;
+        }
+
+        /* INFO & CONNECTIONS */
+        .info-section {
+            padding: 40px 0;
+            border-top: 1px solid #1a1a4d;
+        }
+        .info-links {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+        }
+        .info-links a {
+            color: #fff;
+            text-decoration: none;
+            font-size: 1.15rem;
+            font-family: 'Dancing Script', cursive;
+            transition: color 0.3s ease;
+        }
+        .info-links a:hover {
+            color: #d3a307;
+            text-decoration: underline;
+        }
+        .connections-list {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+            padding: 0;
+            list-style: none;
+        }
+        .connections-list a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            gap: 6px;
+            transition: transform 0.3s ease;
+        }
+        .connections-list a img {
+            height: 30px;
+        }
+        .connections-list a h6 {
+            margin: 0;
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 0.9rem;
+            transition: color 0.3s ease;
+        }
+        .connections-list a:hover {
+            transform: scale(1.15);
+        }
+        .connections-list a:hover h6 {
+            color: #d3a307;
+        }
+
+        /* FOOTER */
+        .footer-custom {
+            background-color: navy;
+            padding: 15px 20px;
+            animation: footerFadeIn 0.6s ease-out;
+        }
+        @keyframes footerFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        .footer-custom a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer-custom a img {
+            height: 30px;
+        }
+        .footer-custom a h3 {
+            margin: 0;
+            font-size: 24px;
+            font-family: 'Dancing Script', cursive;
+        }
+        .footer-custom a:hover {
+            transform: translateY(-5px);
+        }
+        .footer-custom a:hover img {
+            transform: scale(1.15);
+        }
+        .footer-custom a:hover h3 {
+            color: #d3a307;
+        }
+        
+        /* RESPONSIVE RESPONSIVENESS */
+        @media (max-width: 991px) {
+            .nav-links-custom {
+                gap: 20px;
+            }
+            .hero-text {
+                text-align: center !important;
+                margin-bottom: 30px;
+            }
+            .hero-text p {
+                text-align: center;
+            }
+        }
+        @media (max-width: 767px) {
+            .navbar-custom {
+                flex-direction: column;
+                gap: 15px;
+                padding: 15px 10px;
+                text-align: center;
+            }
+            .nav-links-custom {
+                justify-content: center;
+                gap: 15px;
+            }
+            .profile-custom {
+                align-self: center;
+            }
+            .hero-text h1 {
+                font-size: 2.2rem;
+            }
+            .services-section h2, .faq-section h1 {
+                font-size: 2.2rem;
+            }
+            .connections-list {
+                gap: 15px;
+            }
+            .footer-custom div {
+                flex: 0 1 21%;
+            }
+        }
+        
+        @media print {
+            .navbar-custom, .footer-custom, .info-section {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar-custom d-flex justify-content-between align-items-center w-100">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text text-start">
+                <p style="font-family: 'Dancing Script', cursive; font-size: 24px; position: relative; top: 5px; color: #f10707; font-weight: bold;">EASY</p>
+                <p style="font-family: 'Dancing Script', cursive; font-size: 14px; position: relative; bottom: 5px; color: #d3a307; font-weight: bold;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <ul class="nav-links-custom">
+                <li><a href="{% url 'bus' %}"><img src="{% static 'bus.png' %}" alt="Bus"><h3 style="font-size: 20px;">Bus</h3></a></li>
+                <li><a href="{% url 'train' %}"><img src="{% static 'train.png' %}" alt="Train"><h3 style="font-size: 20px;">Train</h3></a></li>
+                <li><a href="{% url 'flight' %}"><img src="{% static 'plane.png' %}" alt="Flight"><h3 style="font-size: 20px;">Flight</h3></a></li>
+            </ul>
+        </div>
+        <div class="profile-custom">
+            {% if request.session.frontend_user_name %}
+                <div class="d-flex align-items-center gap-2 h-100">
+                    <img src="{% static 'refer.png' %}" alt="User" style="height: 35px; width: 35px; object-fit: contain;">
+                    <div class="d-flex flex-column align-items-start justify-content-center">
+                        <span style="font-family: 'Dancing Script', cursive; font-size: 16px; color: #d3a307; font-weight: bold; line-height: 1.1; margin: 0;">{{ request.session.frontend_user_name }}</span>
+                        <a href="{% url 'frontend_logout' %}" style="display: inline-block !important; font-family: 'Dancing Script', cursive; font-size: 13px; color: #ff4d4d; text-decoration: none; line-height: 1.1; transition: color 0.3s; transform: none !important;" onmouseover="this.style.color='#ff8080'" onmouseout="this.style.color='#ff4d4d'">Logout</a>
+                    </div>
+                </div>
+            {% else %}
+                <a href="{% url 'signin' %}">
+                    <img src="{% static 'refer.png' %}" alt="User" style="height: 30px; width: 30px; object-fit: contain;">
+                    <h3 style="font-size: 15px; margin: 0;">Sign In</h3>
+                </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <main class="container hero-section">
+        <div class="row align-items-center">
+            <div class="col-lg-7 text-start hero-text">
+                <h1>Hello... Welcome to Easy Tickets.</h1>
+                <p>EASY TICKETS travel websites serve as comprehensive, all-in-one digital portals that streamline the entire trip planning and booking process for modern travelers. By consolidating real-time data from hundreds of airlines, bus operators, and railway networks into a single, user-friendly interface, these platforms allow consumers to seamlessly compare prices, check schedules, and secure reservations with just a few clicks. Beyond basic transportation and lodging bookings, these platforms enhance user experience by offering competitive advantages like zero convenience fees, exclusive banking discounts, instant digital cancellations, and 24/7 customer support. Ultimately, they eliminate the need to navigate multiple third-party vendors, transforming complex travel coordination into a fast, transparent, and highly cost-effective mobile or desktop experience.</p>
+            </div>
+            <div class="col-lg-5 text-center hero-image">
+                <img src="{% static 'user(1).png' %}" alt="Easy Tickets Portal View">
+            </div>
+        </div>
+    </main>
+
+    <!-- SERVICES SECTION -->
+    <section class="container services-section">
+        <h2 class="text-start">Our Services</h2>
+        
+        <!-- BUS SERVICES -->
+        <div class="mb-5 text-start">
+            <h3 class="service-category">🚌 Bus Services:</h3>
+            <div class="column">
+                <div class="column1"><img src="{% static 'image3.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'image4.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'image5.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images6.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images7.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images8.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images9.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images10.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images11.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images12.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images13.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images14.jpg' %}" alt="Bus Service Route"></div>
+                <div class="column1"><img src="{% static 'images15.jpg' %}" alt="Bus Service Route"></div>
+            </div>
+            <p class="service-desc">Book Bus Tickets: Secure the most affordable seats on premium coaches with just a few clicks. Enter your destination to instantly view live departure times, compare top-rated bus operators, and select your preferred window or aisle seat. Enjoy instant digital ticket delivery straight to your phone for a completely paperless, hassle-free boarding experience.</p>
+        </div>
+
+        <!-- TRAIN SERVICES -->
+        <div class="mb-5 text-start">
+            <h3 class="service-category">🚆 Train Services:</h3>
+            <div class="column">
+                <div class="column1"><img src="{% static 't1.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't2.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't3.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't4.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't5.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't6.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't7.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't8.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't11.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't12.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't13.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't14.jpg' %}" alt="Train Service Carriage"></div>
+                <div class="column1"><img src="{% static 't15.jpg' %}" alt="Train Service Carriage"></div>
+            </div>
+            <p class="service-desc">Book Train Tickets: Skip the station lines and reserve your train tickets instantly online. Whether you need a daily commuter pass or a seat on a high-speed cross-country rail, our platform provides real-time seat availability and flexible fare options. Lock in early-bird discounts and manage your rail passes directly from your secure user dashboard.</p>
+        </div>
+
+        <!-- FLIGHT SERVICES -->
+        <div class="mb-5 text-start">
+            <h3 class="service-category">✈️ Flight Services:</h3>
+            <div class="column">
+                <div class="column1"><img src="{% static 'f1.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f2.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f3.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f4.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f5.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f6.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f7.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f10.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f11.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f12.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f13.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f14.jpg' %}" alt="Flight Route View"></div>
+                <div class="column1"><img src="{% static 'f15.jpg' %}" alt="Flight Route View"></div>
+            </div>
+            <p class="service-desc">Book Flight Tickets: Take to the skies for less by comparing major airlines and budget carriers side-by-side. Filter easily by departure time, layovers, or baggage allowances to find the absolute perfect flight for your schedule and budget. Enjoy 24/7 booking support and instant, secure checkout with flexible payment methods.</p>
+        </div>
+    </section>
+
+    <!-- WHY CHOOSE US SECTION -->
+    <section class="container whyus-section text-start">
+        <div class="p-4 rounded shadow-lg border border-secondary" style="background: rgba(10, 10, 35, 0.45);">
+            <h1 class="mb-3" style="font-family: 'Dancing Script', cursive; color: #d3a307;">Why Choose Us?</h1>
+            <p class="mb-5 text-light-50" style="text-align: justify; font-size: 1.05rem; line-height: 1.6;">At Easy Tickets, we understand that travel is more than just getting from point A to point B—it's about the entire experience. That's why we go beyond simply offering competitive prices on bus, train, and flight tickets. Our platform is designed to be your one-stop travel companion, providing real-time updates, personalized recommendations, and a seamless booking process that puts you in control. With our user-friendly interface, exclusive discounts, and dedicated customer support available around the clock, we make it easier than ever to plan your next adventure with confidence and ease. Choose Easy Tickets for a smarter, more enjoyable way to travel.</p>
+            
+            <div class="row g-4">
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">🚫 Free Cancellation</h5>
+                            <p class="card-text">Cancellation is allowed up to 24 hours before the scheduled departure time.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">💸 No Convenience Fees</h5>
+                            <p class="card-text">We believe in transparent pricing, which is why we charge zero convenience fees on all bookings, ensuring you get the best deal without any hidden costs.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">🎁 Exclusive Discounts</h5>
+                            <p class="card-text">We offer exclusive discounts and cashback offers for users who book through our platform, making your travel even more affordable.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">👩 Booking for Women</h5>
+                            <p class="card-text">We offer special deals and services for women travelers, ensuring a safe and comfortable journey.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">⚡ Instant Refund</h5>
+                            <p class="card-text">We provide instant refunds for eligible cancellations, ensuring a hassle-free experience.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                    <div class="whyus-card card bg-transparent p-3">
+                        <div class="card-body">
+                            <h5 class="card-title">🤝 24/7 Support & Help</h5>
+                            <p class="card-text">Our dedicated support team is available around the clock to assist you with any questions or issues you may have before, during, or after your booking.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ SECTION -->
+    <section class="container faq-section text-start">
+        <h1 class="text-center">FAQs Related to Our Services</h1>
+        <div class="accordion accordion-flush max-w-800 mx-auto" id="faqAccordion">
+            
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingOne">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne">
+                        How do I make a booking?
+                    </button>
+                </h2>
+                <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        You can make a booking by visiting our website and following the simple steps. Select your destination, choose your preferred date, compare available options, and complete your payment securely.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingTwo">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                        What payment methods do you accept?
+                    </button>
+                </h2>
+                <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        We accept all major credit cards, debit cards, digital wallets, and UPI. All transactions are encrypted and secure for your safety.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingThree">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                        Can I cancel or modify my booking?
+                    </button>
+                </h2>
+                <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        Yes, you can cancel or modify your booking up to 24 hours before the scheduled departure time. You'll receive an instant refund for eligible cancellations, and modifications can be made directly from your account dashboard.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingFour">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                        Do you offer any discounts or promotions?
+                    </button>
+                </h2>
+                <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        Yes, we offer exclusive discounts and promotions for our users on a regular basis. Early bird discounts, seasonal offers, and loyalty rewards are available. Please check our website regularly for the latest updates.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingFive">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                        Is there a customer support team available?
+                    </button>
+                </h2>
+                <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        Yes, our dedicated customer support team is available 24/7 to assist you with any questions or issues you may have. You can reach us via our Contact Us form, email, or digital channels.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item accordion-item-custom">
+                <h2 class="accordion-header" id="headingSix">
+                    <button class="accordion-button accordion-button-custom collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSix" aria-expanded="false" aria-controls="collapseSix">
+                        Do you provide instant refunds?
+                    </button>
+                </h2>
+                <div id="collapseSix" class="accordion-collapse collapse" aria-labelledby="headingSix" data-bs-parent="#faqAccordion">
+                    <div class="accordion-body accordion-body-custom">
+                        Yes, we provide instant refunds for eligible cancellations, ensuring a hassle-free experience. The refund is processed immediately to your original payment method upon cancellation.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- INFO SECTION -->
+    <footer class="info-section container text-center">
+        <h3 class="h4 text-warning" style="font-family: 'Dancing Script', cursive; font-size: 2.2rem; font-weight: bold;">Info:-</h3>
+        <div class="info-links my-4">
+            <a href="{% url 'termsandcondition' %}">Terms & Conditions</a>
+            <a href="{% url 'privecypolicy' %}">Privacy Policy</a>
+            <a href="{% url 'contact' %}">Contact Us</a>
+            <a href="{% url 'aboutus' %}">About Us</a>
+        </div>
+        <hr class="border-secondary my-4">
+        
+        <!-- CONNECTIONS -->
+        <div class="connections text-center mt-3">
+            <p style="font-family: 'Dancing Script', cursive; font-size: 1.15rem;"><b>&copy;</b> 2026 EASY TICKETS(INDIA) PRIVATE LIMITED. All rights reserved.</p>
+            <ul class="connections-list">
+                <li>
+                    <a href="https://www.facebook.com" target="_blank">
+                        <img src="{% static 'facebook (1).png' %}" alt="Facebook">
+                        <h6>Facebook</h6>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://wa.me/1234567890" target="_blank">
+                        <img src="{% static 'whatsapp.png' %}" alt="WhatsApp">
+                        <h6>WhatsApp</h6>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.instagram.com" target="_blank">
+                        <img src="{% static 'instagram (2).png' %}" alt="Instagram">
+                        <h6>Instagram</h6>
+                    </a>
+                </li>
+                <li>
+                    <a href="https://www.youtube.com" target="_blank">
+                        <img src="{% static 'youtube.png' %}" alt="YouTube">
+                        <h6>YouTube</h6>
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </footer>
+
+    <!-- STICKY FOOTER -->
+    <div class="footer-custom d-flex justify-content-around align-items-center w-100">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3>Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3>Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3>Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3>Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- Bootstrap 5 JavaScript Bundle JS CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+</body>
+</html>

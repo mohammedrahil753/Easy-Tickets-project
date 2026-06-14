@@ -1,0 +1,598 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Account Access - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes pageLoad {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo-text p {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .connect h3 {
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .profile img {
+            height: 30px;
+        }
+
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .profile a:hover {
+            color: #776a6ace;
+            transition: color 0.3s ease;
+            transform: translate(2px, -3px);
+        }
+
+        /* SIGN IN CONTENT AREA */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-grow: 1;
+            padding: 40px 20px;
+            background: radial-gradient(circle at center, #000030 0%, #000 80%);
+        }
+
+        .auth-card {
+            background: rgba(10, 10, 42, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            padding: 35px 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 150, 0.25);
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* TABS */
+        .tab-headers {
+            display: flex;
+            justify-content: center;
+            border-bottom: 2px solid #1a1a4d;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: none;
+            color: #aaa;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            padding: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            color: #d3a307;
+            font-weight: bold;
+        }
+
+        .tab-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #d3a307;
+        }
+
+        /* FORM ELEMENTS */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            text-align: left;
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            color: #d3a307;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-group input {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 8px;
+            color: #fff;
+            padding: 10px 14px;
+            padding-right: 40px;
+            /* space for show/hide icon */
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+
+        .form-group input:focus {
+            border-color: #776a6ace;
+        }
+
+        .form-group input:-webkit-autofill,
+        .form-group input:-webkit-autofill:hover,
+        .form-group input:-webkit-autofill:focus,
+        .form-group input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #111130 inset !important;
+            -webkit-text-fill-color: #fff !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        .pass-toggle-icon {
+            position: absolute;
+            right: 12px;
+            cursor: pointer;
+            color: #776a6ace;
+            font-size: 0.9rem;
+            user-select: none;
+        }
+
+        .pass-toggle-icon:hover {
+            color: #d3a307;
+        }
+
+        .forgot-link {
+            text-align: right;
+            margin-top: -10px;
+            margin-bottom: 20px;
+        }
+
+        .forgot-link a {
+            color: #776a6ace;
+            font-size: 0.8rem;
+            text-decoration: none;
+        }
+
+        .forgot-link a:hover {
+            color: #d3a307;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: navy;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.35rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            margin-bottom: 20px;
+        }
+
+        .submit-btn:hover {
+            background: #0000cd;
+            transform: translateY(-2px);
+        }
+
+        /* OAUTH OR DIVIDER */
+        .divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            color: #888;
+            font-size: 0.8rem;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            height: 1px;
+            flex-grow: 1;
+            background: #1a1a4d;
+        }
+
+        .google-btn {
+            width: 100%;
+            padding: 11px;
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background 0.3s;
+            text-decoration: none;
+        }
+
+        .google-btn:hover {
+            background: #1c1c48;
+            border-color: #776a6ace;
+            color: #fff;
+        }
+
+        .google-icon {
+            font-weight: bold;
+            color: #ea4335;
+        }
+
+        /* DYNAMIC TABS DISPLAY */
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* FOOTER (exact copy from home.html) */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            width: 100%;
+        }
+
+        .footer img {
+            height: 30px;
+        }
+
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer a:hover {
+            transform: translateY(-5px);
+        }
+
+        .footer a:hover img {
+            transform: scale(1.15);
+        }
+
+        .footer a:hover h3 {
+            color: #d3a307;
+        }
+
+        .footer h3 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        @media (max-width: 480px) {
+            .auth-card {
+                padding: 25px 20px;
+            }
+
+            .navbar {
+                height: 60px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">
+                    EASY</p>
+                <p
+                    style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">
+                    Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🔐 Access Account</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTROLLER -->
+    <div class="auth-container">
+        <div class="auth-card">
+            <div class="tab-headers">
+                <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
+                <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Sign Up</button>
+            </div>
+
+            <!-- LOGIN FORM -->
+            <div class="tab-content active" id="content-login">
+                {% if login_error %}
+                <div
+                    style="font-size:0.85rem; padding:10px; margin-bottom:15px; border-radius:8px; background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.3); color:#e74c3c; text-align:left;">
+                    ⚠️ {{ login_error }}
+                </div>
+                {% endif %}
+                {% if msg %}
+                <div
+                    style="font-size:0.85rem; padding:10px; margin-bottom:15px; border-radius:8px; background: rgba(46,204,113,0.15); border: 1px solid rgba(46,204,113,0.3); color:#2ecc71; text-align:left;">
+                    ✔ {{ msg }}
+                </div>
+                {% endif %}
+                <form method="POST" action="{% url 'signin' %}" autocomplete="off">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="login">
+                    <div class="form-group">
+                        <label for="login-email">Email or Mobile Number</label>
+                        <input type="text" id="login-email" name="email" placeholder="Enter your email or mobile"
+                            autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="login-password" name="password" placeholder="Enter your password"
+                                autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+                                required>
+                            <span class="pass-toggle-icon"
+                                onclick="togglePasswordVisibility('login-password')">👁️</span>
+                        </div>
+                    </div>
+                    <div class="forgot-link">
+                        <a href="{% url 'forgottenpassword' %}">Forgot Password?</a>
+                    </div>
+                    <button type="submit" class="submit-btn">Login</button>
+                </form>
+
+                <div class="divider">or login with</div>
+
+                <a href="https://accounts.google.com/" class="google-btn">
+                    <span class="google-icon">G</span> Sign in with Google
+                </a>
+            </div>
+
+            <!-- REGISTRATION FORM -->
+            <div class="tab-content" id="content-register">
+                {% if register_error %}
+                <div
+                    style="font-size:0.85rem; padding:10px; margin-bottom:15px; border-radius:8px; background: rgba(231,76,60,0.15); border: 1px solid rgba(231,76,60,0.3); color:#e74c3c; text-align:left;">
+                    ⚠️ {{ register_error }}
+                </div>
+                {% endif %}
+                <form method="POST" action="{% url 'signin' %}" autocomplete="off">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="register">
+                    <div class="form-group">
+                        <label for="reg-name">Full Name</label>
+                        <input type="text" id="reg-name" name="name" placeholder="Enter your full name"
+                            autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-email">Email Address</label>
+                        <input type="email" id="reg-email" name="email" placeholder="Enter your email"
+                            autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-mobile">Mobile Number</label>
+                        <input type="tel" id="reg-mobile" name="mobile" placeholder="Enter 10-digit mobile"
+                            pattern="[0-9]{10}" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');"
+                            required>
+                    </div>
+                    <div class="form-group">
+                        <label for="reg-password">Password</label>
+                        <div class="input-wrapper">
+                            <input type="password" id="reg-password" name="password" placeholder="Create password"
+                                autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');"
+                                required>
+                            <span class="pass-toggle-icon" onclick="togglePasswordVisibility('reg-password')">👁️</span>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">Create Account</button>
+                </form>
+
+                <div class="divider">or sign up with</div>
+
+                <a href="https://accounts.google.com/" class="google-btn">
+                    <span class="google-icon">G</span> Register with Google
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        function switchTab(type) {
+            // Toggle headers
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${type}`).classList.add('active');
+
+            // Toggle contents
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+            document.getElementById(`content-${type}`).classList.add('active');
+        }
+
+        function togglePasswordVisibility(inputId) {
+            const input = document.getElementById(inputId);
+            const icon = input.nextElementSibling;
+            if (input.type === "password") {
+                input.type = "text";
+                icon.innerText = "🔒";
+            } else {
+                input.type = "password";
+                icon.innerText = "👁️";
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            // Clear any autofilled or cached input values immediately and after short delays to defeat browser autofill
+            const clearInputs = () => {
+                document.querySelectorAll('form input').forEach(input => {
+                    if (input.type !== 'hidden') {
+                        input.value = '';
+                    }
+                });
+            };
+            clearInputs();
+            setTimeout(clearInputs, 50);
+            setTimeout(clearInputs, 150);
+
+            // Remove readonly attribute after a short delay to defeat autofill
+            setTimeout(() => {
+                document.querySelectorAll('form input').forEach(input => {
+                    input.removeAttribute('readonly');
+                });
+            }, 200);
+
+            const activeTab = "{{ active_tab|default:'login' }}";
+            switchTab(activeTab);
+        });
+
+        function oauthLogin(provider) {
+            alert(`Redirecting to secure ${provider} verification...`);
+        }
+    </script>
+</body>
+
+</html>

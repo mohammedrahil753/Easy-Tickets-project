@@ -1,0 +1,589 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Search Results - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+        html { scroll-behavior: smooth; }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* HERO / SEARCH BAR SUMMARY */
+        .search-summary {
+            background: linear-gradient(135deg, #000010 0%, #000060 50%, #000010 100%);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid #1a1a4d;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        .search-summary h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #d3a307;
+            margin-bottom: 5px;
+        }
+        .search-summary p {
+            color: #ccc;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* MAIN CONTENT LAYOUT */
+        .results-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FILTERS SIDEBAR */
+        .filters-sidebar {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 20px;
+            height: fit-content;
+        }
+        .filter-section {
+            margin-bottom: 22px;
+            border-bottom: 1px solid #1a1a4d;
+            padding-bottom: 15px;
+        }
+        .filter-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        .filter-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: #d3a307;
+            margin-bottom: 12px;
+        }
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .filter-option input[type="checkbox"] {
+            accent-color: #d3a307;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* RESULTS LIST */
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .flight-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .flight-card:hover {
+            border-color: #776a6ace;
+            box-shadow: 0 8px 25px rgba(0,0,140,0.3);
+        }
+
+        .card-main-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .airline-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 150px;
+        }
+        .airline-icon {
+            font-size: 2.2rem;
+            color: #d3a307;
+        }
+        .airline-details h4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            margin: 0;
+            color: #fff;
+        }
+        .airline-details p {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin: 2px 0 0 0;
+        }
+        .time-route {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .time-box {
+            text-align: center;
+            min-width: 80px;
+        }
+        .time-box .time {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+        .time-box .airport {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 3px;
+        }
+        .duration-arrow {
+            text-align: center;
+            color: #776a6ace;
+            font-size: 0.75rem;
+            position: relative;
+            min-width: 90px;
+        }
+        .duration-arrow::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #776a6ace;
+        }
+        .duration-arrow::before {
+            content: "▶";
+            position: absolute;
+            bottom: -9px;
+            right: -2px;
+            font-size: 8px;
+        }
+        .stops-text {
+            font-size: 0.75rem;
+            color: #4caf50;
+            margin-top: 2px;
+        }
+        .price-booking {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .price-box {
+            text-align: right;
+        }
+        .price-box .fare {
+            font-size: 1.4rem;
+            color: #d3a307;
+            font-weight: bold;
+        }
+        .price-box .baggage {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .action-btn {
+            background: navy;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.15rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .action-btn:hover {
+            background: #0000cd;
+            transform: translateY(-2px);
+        }
+
+        /* COLLAPSIBLE DETAILS PANEL */
+        .card-details-toggle {
+            text-align: left;
+            margin-top: 15px;
+            border-top: 1px dashed #1a1a4d;
+            padding-top: 8px;
+        }
+        .details-link {
+            font-size: 0.8rem;
+            color: #776a6ace;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .details-link:hover {
+            color: #d3a307;
+        }
+        .details-panel {
+            background: #111130;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            display: none;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            animation: slideDownPanel 0.4s ease forwards;
+        }
+        @keyframes slideDownPanel {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .details-col h5 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            color: #d3a307;
+            margin-bottom: 8px;
+        }
+        .details-col p {
+            font-size: 0.8rem;
+            margin: 4px 0;
+            color: #ccc;
+        }
+
+        /* FOOTER (exact copy from home.html) */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            animation: footerFadeIn 0.6s ease-out;
+        }
+        @keyframes footerFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 767px) {
+            .results-container { grid-template-columns: 1fr; }
+            .navbar { height: 60px; padding: 0 10px; }
+            .connect h3 { font-size: 20px; }
+            .card-main-info { flex-direction: column; text-align: center; gap: 15px; }
+            .airline-info { justify-content: center; }
+            .time-route { justify-content: center; }
+            .price-booking { justify-content: space-between; width: 100%; }
+            .price-box { text-align: left; }
+            .details-panel { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>✈️ Flight Search Results</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'flight' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Search</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- SEARCH SUMMARY HERO -->
+    <div class="search-summary">
+        <h2>Delhi (DEL) → Mumbai (BOM)</h2>
+        <p>Departure: 18 June 2026 &nbsp;·&nbsp; Cabin Class: Economy &nbsp;·&nbsp; 1 Passenger</p>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="results-container">
+        <!-- FILTER SIDEBAR -->
+        <div class="filters-sidebar">
+            <div class="filter-section">
+                <h4 class="filter-title">Airlines</h4>
+                <label class="filter-option"><input type="checkbox" checked> IndiGo</label>
+                <label class="filter-option"><input type="checkbox" checked> Air India</label>
+                <label class="filter-option"><input type="checkbox" checked> Vistara</label>
+                <label class="filter-option"><input type="checkbox"> SpiceJet</label>
+            </div>
+            <div class="filter-section">
+                <h4 class="filter-title">Stops</h4>
+                <label class="filter-option"><input type="checkbox" checked> Non-stop</label>
+                <label class="filter-option"><input type="checkbox"> 1 Stop</label>
+                <label class="filter-option"><input type="checkbox"> 2+ Stops</label>
+            </div>
+            <div class="filter-section">
+                <h4 class="filter-title">Departure Time</h4>
+                <label class="filter-option"><input type="checkbox" checked> Morning (06:00 - 12:00)</label>
+                <label class="filter-option"><input type="checkbox"> Afternoon (12:00 - 18:00)</label>
+                <label class="filter-option"><input type="checkbox"> Night (18:00 - 06:00)</label>
+            </div>
+        </div>
+
+        <!-- RESULTS LIST -->
+        <div class="results-list">
+            <!-- FLIGHT CARD 1 -->
+            <div class="flight-card" id="flight-card-1">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>IndiGo</h4>
+                            <p>6E-2051 &nbsp;·&nbsp; Airbus A320</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">07:00</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 10m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">09:10</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹3,499</div>
+                            <div class="baggage">Check-in: 15 kg &nbsp;·&nbsp; Cabin: 7 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('IndiGo', '6E-2051', 3499)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(1)">▼ View Flight Details</span>
+                </div>
+                <!-- Details panel -->
+                <div class="details-panel" id="details-panel-1">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 7 kg per passenger (1 piece only).</p>
+                        <p><strong>Check-in Baggage:</strong> 15 kg per passenger (excess charged at standard airline rates).</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹2,800</p>
+                        <p><strong>Taxes & Fees:</strong> ₹699</p>
+                        <p><strong>Cancellation:</strong> Refundable up to 24 hrs prior to departure (Deduction of ₹1,500 agency penalty applies).</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIGHT CARD 2 -->
+            <div class="flight-card" id="flight-card-2">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>Vistara</h4>
+                            <p>UK-951 &nbsp;·&nbsp; Boeing 787</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">08:30</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 15m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">10:45</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹4,899</div>
+                            <div class="baggage">Check-in: 20 kg &nbsp;·&nbsp; Cabin: 7 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('Vistara', 'UK-951', 4899)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(2)">▼ View Flight Details</span>
+                </div>
+                <div class="details-panel" id="details-panel-2">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 7 kg per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> 20 kg (Complimentary for Premium Economy/Economy Standard).</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹4,100</p>
+                        <p><strong>Taxes & Fees:</strong> ₹799</p>
+                        <p><strong>Cancellation:</strong> Refundable with standard penalty of ₹2,000. Free meal included in booking.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIGHT CARD 3 -->
+            <div class="flight-card" id="flight-card-3">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>Air India</h4>
+                            <p>AI-865 &nbsp;·&nbsp; Airbus A321</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">09:45</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 20m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">12:05</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹4,299</div>
+                            <div class="baggage">Check-in: 25 kg &nbsp;·&nbsp; Cabin: 8 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('Air India', 'AI-865', 4299)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(3)">▼ View Flight Details</span>
+                </div>
+                <div class="details-panel" id="details-panel-3">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 8 kg per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> 25 kg (Most generous domestic baggage allowance).</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹3,500</p>
+                        <p><strong>Taxes & Fees:</strong> ₹799</p>
+                        <p><strong>Cancellation:</strong> Fully refundable up to 48 hours before departure. Free hot meals served.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- JS FOR FLIGHT INTERACTIONS -->
+    <script>
+        function toggleDetails(id) {
+            const panel = document.getElementById(`details-panel-${id}`);
+            const link = event.target;
+            if (panel.style.display === "grid") {
+                panel.style.display = "none";
+                link.innerText = "▼ View Flight Details";
+            } else {
+                panel.style.display = "grid";
+                link.innerText = "▲ Hide Flight Details";
+            }
+        }
+
+        function bookFlight(airline, number, fare) {
+            window.location.href = `/bookflight/?airline=${encodeURIComponent(airline)}&number=${encodeURIComponent(number)}&fare=${fare}`;
+        }
+    </script>
+</body>
+</html>

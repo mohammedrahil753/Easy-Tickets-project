@@ -1,0 +1,655 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Bookings - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* CONTENT AREA */
+        .bookings-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            flex-grow: 1;
+        }
+
+        /* BOOKINGS TABS */
+        .booking-tabs {
+            display: flex;
+            border-bottom: 2px solid #1a1a4d;
+            margin-bottom: 30px;
+        }
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.35rem;
+            padding: 12px 24px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+        .tab-btn.active {
+            color: #d3a307;
+            font-weight: bold;
+        }
+        .tab-btn.active::after {
+            content: "";
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: #d3a307;
+        }
+
+        /* BOOKING CARD */
+        .booking-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 22px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .booking-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,150,0.25);
+            border-color: #776a6ace;
+        }
+
+        .booking-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .type-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #d3a307;
+        }
+        .booking-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        .booking-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #fff;
+            margin: 0;
+        }
+        .booking-pnr {
+            font-size: 0.8rem;
+            color: #aaa;
+        }
+        .status-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+            width: fit-content;
+            text-align: center;
+        }
+        .status-confirmed { background: rgba(76, 175, 80, 0.15); color: #4caf50; border: 1px solid #4caf50; }
+        .status-completed { background: rgba(120, 120, 120, 0.15); color: #ccc; border: 1px solid #777; }
+        .status-cancelled { background: rgba(244, 67, 54, 0.15); color: #f44336; border: 1px solid #f44336; }
+
+        .booking-center {
+            text-align: left;
+            min-width: 250px;
+        }
+        .booking-center p {
+            margin: 4px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+        .booking-center strong {
+            color: #fff;
+        }
+
+        .booking-right {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 160px;
+        }
+        .action-btn-primary {
+            background: navy;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-align: center;
+        }
+        .action-btn-primary:hover { background: #0000cd; }
+        .action-btn-danger {
+            background: transparent;
+            color: #f44336;
+            border: 1px solid #f44336;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .action-btn-danger:hover {
+            background: #f44336;
+            color: #fff;
+        }
+
+        /* TABS VIEWS */
+        .tab-panel {
+            display: none;
+        }
+        .tab-panel.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; } to { opacity: 1; }
+        }
+
+        /* empty state styling */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: #0a0a2a;
+            border: 1px dashed #1a1a4d;
+            border-radius: 14px;
+        }
+        .empty-state h4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            color: #d3a307;
+            margin-bottom: 10px;
+        }
+        .empty-state p {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 20px;
+        }
+        .empty-state a {
+            background: navy;
+            color: #fff;
+            padding: 8px 20px;
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+        }
+
+        /* FOOTER (exact copy from home.html) */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 767px) {
+            .booking-card { flex-direction: column; text-align: center; }
+            .booking-left { flex-direction: column; }
+            .booking-center { text-align: center; }
+            .booking-right { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>💼 My Bookings</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- BOOKINGS PANEL CONTAINER -->
+    <div class="bookings-container">
+        <div class="booking-tabs">
+            <button class="tab-btn active" id="tab-upcoming" onclick="switchTab('upcoming')">Upcoming Trips</button>
+            <button class="tab-btn" id="tab-completed" onclick="switchTab('completed')">Completed Trips</button>
+            <button class="tab-btn" id="tab-cancelled" onclick="switchTab('cancelled')">Cancelled</button>
+        </div>
+
+        <!-- UPCOMING TRIPS -->
+        <div class="tab-panel active" id="panel-upcoming">
+            {% for b in bookings %}
+                {% if b.status == 'Confirmed' %}
+                <div class="booking-card" id="booking-card-{{ b.id }}">
+                    <div class="booking-left">
+                        <div class="type-icon">
+                            {% if b.booking_type == 'flight' %}✈️{% elif b.booking_type == 'bus' %}🚌{% else %}🚆{% endif %}
+                        </div>
+                        <div class="booking-meta">
+                            <h4 class="booking-title">{{ b.title }}</h4>
+                            <span class="booking-pnr">{% if b.booking_type == 'flight' or b.booking_type == 'train' %}PNR{% else %}Ticket ID{% endif %}: {{ b.pnr }}</span>
+                            <span class="status-badge status-confirmed" id="status-{{ b.id }}">{{ b.status }}</span>
+                        </div>
+                    </div>
+                    <div class="booking-center">
+                        <p><strong>Departure:</strong> {{ b.departure }}</p>
+                        <p><strong>Traveler:</strong> {{ b.traveler }}</p>
+                        <p>{{ b.extra_info }}</p>
+                    </div>
+                    <div class="booking-right" id="right-actions-{{ b.id }}">
+                        <button class="action-btn-primary" onclick="downloadTicket('{{ b.pnr }}', '{{ b.fare }}')">Download E-Ticket</button>
+                        <button class="action-btn-danger" onclick="cancelBooking('{{ b.id }}')">Cancel Booking</button>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- COMPLETED TRIPS -->
+        <div class="tab-panel" id="panel-completed">
+            {% for b in bookings %}
+                {% if b.status == 'Completed' %}
+                <div class="booking-card" id="booking-card-{{ b.id }}">
+                    <div class="booking-left">
+                        <div class="type-icon">
+                            {% if b.booking_type == 'flight' %}✈️{% elif b.booking_type == 'bus' %}🚌{% else %}🚆{% endif %}
+                        </div>
+                        <div class="booking-meta">
+                            <h4 class="booking-title">{{ b.title }}</h4>
+                            <span class="booking-pnr">{% if b.booking_type == 'flight' or b.booking_type == 'train' %}PNR{% else %}Ticket ID{% endif %}: {{ b.pnr }}</span>
+                            <span class="status-badge status-completed">Completed</span>
+                        </div>
+                    </div>
+                    <div class="booking-center">
+                        <p><strong>Departure:</strong> {{ b.departure }}</p>
+                        <p><strong>Traveler:</strong> {{ b.traveler }}</p>
+                        <p>{{ b.extra_info }}</p>
+                    </div>
+                    <div class="booking-right">
+                        <button class="action-btn-primary" onclick="downloadInvoice('{{ b.pnr }}', '{{ b.fare }}')">Download Invoice</button>
+                    </div>
+                </div>
+                {% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- CANCELLED TRIPS -->
+        <div class="tab-panel" id="panel-cancelled">
+            <div class="empty-state" id="cancelled-empty" style="display: none;">
+                <h4>No Cancelled Bookings</h4>
+                <p>You haven't cancelled any bookings recently.</p>
+                <a href="{% url 'home' %}">Plan Your Next Trip</a>
+            </div>
+
+            <div id="cancelled-list-panel">
+                {% for b in bookings %}
+                    {% if b.status == 'Cancelled' %}
+                    <div class="booking-card" id="booking-card-{{ b.id }}">
+                        <div class="booking-left">
+                            <div class="type-icon">
+                                {% if b.booking_type == 'flight' %}✈️{% elif b.booking_type == 'bus' %}🚌{% else %}🚆{% endif %}
+                            </div>
+                            <div class="booking-meta">
+                                <h4 class="booking-title">{{ b.title }}</h4>
+                                <span class="booking-pnr">{% if b.booking_type == 'flight' or b.booking_type == 'train' %}PNR{% else %}Ticket ID{% endif %}: {{ b.pnr }}</span>
+                                <span class="status-badge status-cancelled">Cancelled</span>
+                            </div>
+                        </div>
+                        <div class="booking-center">
+                            <p><strong>Departure:</strong> {{ b.departure }}</p>
+                            <p><strong>Traveler:</strong> {{ b.traveler }}</p>
+                            <p>{{ b.extra_info }}</p>
+                        </div>
+                        <div class="booking-right" id="right-actions-{{ b.id }}">
+                            <span style="font-size: 0.8rem; color: #f44336; text-align: center; font-weight:bold;">Cancellation Processed</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        function switchTab(type) {
+            // Toggle tab buttons
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(`tab-${type}`).classList.add('active');
+
+            // Toggle panels
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(`panel-${type}`).classList.add('active');
+
+            // Check if cancelled is empty
+            if (type === 'cancelled') {
+                const list = document.getElementById('cancelled-list-panel');
+                const empty = document.getElementById('cancelled-empty');
+                if (list.children.length === 0) {
+                    empty.style.display = "block";
+                } else {
+                    empty.style.display = "none";
+                }
+            }
+        }
+
+        function downloadTicket(pnr, fareVal) {
+            let card = null;
+            document.querySelectorAll('.booking-card').forEach(c => {
+                if (c.querySelector('.booking-pnr').innerText.includes(pnr)) {
+                    card = c;
+                }
+            });
+            
+            if (!card) return;
+            
+            const title = card.querySelector('.booking-title').innerText;
+            const pnrText = card.querySelector('.booking-pnr').innerText;
+            const pElements = card.querySelector('.booking-center').querySelectorAll('p');
+            let departure = '';
+            let traveler = '';
+            let extraInfo = '';
+            
+            pElements.forEach(p => {
+                if (p.innerText.includes('Departure:')) {
+                    departure = p.innerText.replace('Departure:', '').trim();
+                } else if (p.innerText.includes('Traveler:')) {
+                    traveler = p.innerText.replace('Traveler:', '').trim();
+                } else {
+                    extraInfo = p.innerText.trim();
+                }
+            });
+            
+            const totalPaid = parseInt(fareVal) || 1500;
+            
+            const ticketContent = `
+==================================================
+                 EASY TICKETS
+               CONFIRMED E-TICKET
+==================================================
+ROUTE:          ${title}
+${pnrText.toUpperCase()}
+TRAVELER:       ${traveler}
+DEPARTURE:      ${departure}
+DETAILS:        ${extraInfo}
+FARE PAID:      ₹${totalPaid.toLocaleString('en-IN')}.00
+STATUS:         CONFIRMED
+==================================================
+            Thank you for booking with Easy Tickets!
+==================================================
+`;
+            
+            const blob = new Blob([ticketContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Ticket_${pnr}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadInvoice(pnr, fareVal) {
+            let card = null;
+            document.querySelectorAll('.booking-card').forEach(c => {
+                if (c.querySelector('.booking-pnr').innerText.includes(pnr)) {
+                    card = c;
+                }
+            });
+            
+            if (!card) return;
+            
+            const title = card.querySelector('.booking-title').innerText;
+            const pnrText = card.querySelector('.booking-pnr').innerText;
+            const pElements = card.querySelector('.booking-center').querySelectorAll('p');
+            let departure = '';
+            let traveler = '';
+            let extraInfo = '';
+            
+            pElements.forEach(p => {
+                if (p.innerText.includes('Departure:')) {
+                    departure = p.innerText.replace('Departure:', '').trim();
+                } else if (p.innerText.includes('Traveler:')) {
+                    traveler = p.innerText.replace('Traveler:', '').trim();
+                } else {
+                    extraInfo = p.innerText.trim();
+                }
+            });
+            
+            const totalPaid = parseInt(fareVal) || 1285;
+            const convenience = 25;
+            const gst = Math.round((totalPaid - convenience) * 0.05 / 1.05);
+            const baseFare = totalPaid - convenience - gst;
+            
+            const invoiceContent = `
+==================================================
+                 EASY TICKETS
+                 TAX INVOICE
+==================================================
+ROUTE:          ${title}
+${pnrText.toUpperCase()}
+TRAVELER:       ${traveler}
+DEPARTURE:      ${departure}
+DETAILS:        ${extraInfo}
+--------------------------------------------------
+BASE FARE:      ₹${baseFare.toLocaleString('en-IN')}.00
+GST (5%):       ₹${gst.toLocaleString('en-IN')}.00
+CONVENIENCE:    ₹${convenience.toLocaleString('en-IN')}.00
+--------------------------------------------------
+TOTAL PAID:     ₹${totalPaid.toLocaleString('en-IN')}.00
+STATUS:         PAID & COMPLETED
+==================================================
+             Invoice Generated on: ${new Date().toLocaleDateString('en-IN')}
+==================================================
+`;
+            
+            const blob = new Blob([invoiceContent], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Invoice_${pnr}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function cancelBooking(cardId) {
+            // Get booking details from the card DOM
+            const card = document.getElementById(`booking-card-${cardId}`);
+            const title = card.querySelector('.booking-title').innerText;
+            const pnr = card.querySelector('.booking-pnr').innerText.replace('Ticket ID: ', '').replace('PNR: ', '');
+            
+            // Extract departure text
+            const pElements = card.querySelector('.booking-center').querySelectorAll('p');
+            let departureText = '';
+            pElements.forEach(p => {
+                if (p.innerText.includes('Departure:') || p.innerText.includes('Travel Date:')) {
+                    departureText = p.innerText.replace('Departure:', '').replace('Travel Date:', '').trim();
+                }
+            });
+
+            // Set fare based on travel type
+            let fare = 1500;
+            let type = 'booking';
+            const iconText = card.querySelector('.type-icon').innerText;
+            if (iconText === '✈️') {
+                type = 'flight';
+                fare = 4899;
+            } else if (iconText === '🚌') {
+                type = 'bus';
+                fare = 650;
+            } else if (iconText === '🚆') {
+                type = 'train';
+                fare = 1450;
+            }
+            
+            window.location.href = `{% url 'cancelbooking' %}?id=${cardId}&type=${type}&title=${encodeURIComponent(title)}&pnr=${encodeURIComponent(pnr)}&fare=${fare}&departure=${encodeURIComponent(departureText)}`;
+        }
+
+        // Check if returning from a successful cancellation
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const cancelledId = urlParams.get('cancelled');
+            if (cancelledId) {
+                // Change status badge
+                const badge = document.getElementById(`status-${cancelledId}`);
+                if (badge) {
+                    badge.innerText = "Cancelled";
+                    badge.className = "status-badge status-cancelled";
+                }
+
+                // Remove actions
+                const actions = document.getElementById(`right-actions-${cancelledId}`);
+                if (actions) {
+                    actions.innerHTML = `<span style="font-size: 0.8rem; color: #f44336; text-align: center; font-weight:bold;">Cancellation Processed</span>`;
+                }
+
+                // Move card to cancelled list
+                const card = document.getElementById(`booking-card-${cancelledId}`);
+                if (card) {
+                    const clonedCard = card.cloneNode(true);
+                    card.remove();
+                    const cancelledList = document.getElementById('cancelled-list-panel');
+                    if (cancelledList) {
+                        cancelledList.prepend(clonedCard);
+                    }
+                    
+                    // Show cancelled tab
+                    switchTab('cancelled');
+                }
+
+                // If upcoming has no cards, show empty state
+                const upcomingPanel = document.getElementById('panel-upcoming');
+                if (upcomingPanel) {
+                    const remainingCards = upcomingPanel.querySelectorAll('.booking-card');
+                    if (remainingCards.length === 0) {
+                        upcomingPanel.innerHTML = `
+                            <div class="empty-state">
+                                <h4>No Upcoming Bookings</h4>
+                                <p>You do not have any pending journeys planned.</p>
+                                <a href="{% url 'home' %}">Book Now</a>
+                            </div>
+                        `;
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+
+{% block title %}Contact Messages - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    /* MAIN MESSAGES CONTAINER */
+    .messages-container {
+        background: rgba(10, 10, 35, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        width: 100%;
+        max-width: 1000px;
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 50px rgba(0, 0, 150, 0.15);
+        animation: cardFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes cardFadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* HEADER */
+    .messages-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        padding-bottom: 15px;
+    }
+
+    .messages-title {
+        font-size: 2.2rem;
+        font-family: 'Dancing Script', cursive;
+        color: #d3a307;
+        text-shadow: 0 2px 10px rgba(211, 163, 7, 0.3);
+    }
+
+    .messages-count {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.6);
+        background: rgba(255, 255, 255, 0.05);
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    /* GLASS TABLE */
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        text-align: left;
+        font-size: 0.9rem;
+    }
+
+    th {
+        font-family: inherit;
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.8rem;
+        color: #d3a307;
+        padding: 16px;
+        border-bottom: 2px solid rgba(255, 255, 255, 0.08);
+        letter-spacing: 0.5px;
+        white-space: nowrap;
+    }
+
+    td {
+        padding: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        color: rgba(255, 255, 255, 0.85);
+        vertical-align: top;
+        white-space: nowrap;
+    }
+
+    tr:hover td {
+        background: rgba(255, 255, 255, 0.02);
+        color: #fff;
+    }
+
+    .timestamp {
+        white-space: nowrap;
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .sender-info h4 {
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: #fff;
+        margin-bottom: 4px;
+    }
+
+    .sender-info p {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        border-radius: 6px;
+        text-transform: capitalize;
+    }
+
+    .badge-booking { background: rgba(33, 150, 243, 0.15); border: 1px solid rgba(33, 150, 243, 0.3); color: #2196f3; }
+    .badge-refund { background: rgba(231, 76, 60, 0.15); border: 1px solid rgba(231, 76, 60, 0.3); color: #e74c3c; }
+    .badge-payment { background: rgba(241, 196, 15, 0.15); border: 1px solid rgba(241, 196, 15, 0.3); color: #f1c40f; }
+    .badge-complaint { background: rgba(155, 89, 182, 0.15); border: 1px solid rgba(155, 89, 182, 0.3); color: #9b59b6; }
+    .badge-feedback { background: rgba(46, 204, 113, 0.15); border: 1px solid rgba(46, 204, 113, 0.3); color: #2ecc71; }
+    .badge-default { background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.2); color: #ccc; }
+
+    .message-text {
+        font-size: 0.9rem;
+        line-height: 1.5;
+        max-width: 350px;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    .message-subject {
+        font-weight: 600;
+        margin-bottom: 6px;
+        color: #fff;
+        white-space: normal;
+        word-break: break-word;
+    }
+
+    /* EMPTY STATE */
+    .empty-state {
+        text-align: center;
+        padding: 40px 20px;
+        color: rgba(255, 255, 255, 0.5);
+    }
+
+    .empty-icon {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        display: block;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="messages-container">
+    <div class="messages-header">
+        <h1 class="messages-title">Contact Messages</h1>
+        <div class="messages-count">{{ messages|length }} Messages</div>
+    </div>
+
+    <div class="table-responsive">
+        {% if messages %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Date / Time</th>
+                    <th>Sender Info</th>
+                    <th>Category</th>
+                    <th>Message Details</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for msg in messages %}
+                <tr>
+                    <td class="timestamp">
+                        {{ msg.created_at|date:"d M Y" }}<br>
+                        {{ msg.created_at|date:"H:i" }} hrs
+                    </td>
+                    <td class="sender-info">
+                        <h4>{{ msg.name }}</h4>
+                        <p>{{ msg.email }}</p>
+                    </td>
+                    <td>
+                        {% if msg.category == 'booking' %}
+                            <span class="badge badge-booking">Booking</span>
+                        {% elif msg.category == 'refund' %}
+                            <span class="badge badge-refund">Refund</span>
+                        {% elif msg.category == 'payment' %}
+                            <span class="badge badge-payment">Payment</span>
+                        {% elif msg.category == 'complaint' %}
+                            <span class="badge badge-complaint">Complaint</span>
+                        {% elif msg.category == 'feedback' %}
+                            <span class="badge badge-feedback">Feedback</span>
+                        {% else %}
+                            <span class="badge badge-default">{{ msg.category }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="message-subject">{{ msg.subject }}</div>
+                        <div class="message-text">{{ msg.message }}</div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="empty-state">
+            <span class="empty-icon">✉️</span>
+            <p>No messages received yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

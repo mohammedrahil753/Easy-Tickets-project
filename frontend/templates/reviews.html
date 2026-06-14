@@ -1,0 +1,570 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Reviews - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* HERO */
+        .reviews-hero {
+            background: linear-gradient(135deg, #000010 0%, #000060 50%, #000010 100%);
+            padding: 40px 20px 30px;
+            text-align: center;
+            border-bottom: 1px solid #1a1a4d;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .reviews-hero h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            color: #d3a307;
+            margin-bottom: 10px;
+        }
+        .reviews-hero p {
+            color: #ccc;
+            font-size: 1.1rem;
+            margin: 0;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* MAIN CONTENT LAYOUT */
+        .reviews-container {
+            max-width: 1100px;
+            margin: 45px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+
+        /* REVIEWS GRID */
+        .reviews-list-section {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .review-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 22px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            animation: cardLoad 0.5s ease-out;
+        }
+        @keyframes cardLoad {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .review-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(0,0,140,0.35);
+            border-color: #776a6ace;
+        }
+        .rev-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .rev-stars {
+            color: #d3a307;
+            font-size: 1.1rem;
+        }
+        .rev-route {
+            font-size: 0.75rem;
+            color: #666;
+            font-weight: bold;
+        }
+        .review-card p {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.1rem;
+            color: #ccc;
+            line-height: 1.5;
+            margin: 0;
+        }
+        .rev-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            border-top: 1px dashed #1a1a4d;
+            padding-top: 10px;
+        }
+        .rev-name {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.05rem;
+            color: #776a6ace;
+            font-weight: bold;
+        }
+        .rev-date {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* REVIEW FORM PANEL */
+        .review-form-panel {
+            background: rgba(10, 10, 42, 0.75);
+            backdrop-filter: blur(10px);
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,150,0.25);
+            height: fit-content;
+        }
+        .form-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        /* FORM CONTROLS */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            text-align: left;
+            margin-bottom: 18px;
+        }
+        .form-group label {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.15rem;
+            color: #d3a307;
+        }
+        .form-group input,
+        .form-group textarea {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 8px;
+            color: #fff;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            border-color: #776a6ace;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* STAR RATING INPUT */
+        .star-rating-container {
+            display: flex;
+            gap: 10px;
+            font-size: 1.8rem;
+            flex-direction: row-reverse; /* For hover selectors */
+            justify-content: flex-end;
+        }
+        .star-rating-container input[type="radio"] {
+            display: none;
+        }
+        .star-rating-container label {
+            cursor: pointer;
+            color: #334;
+            transition: color 0.2s;
+        }
+        /* Highlight stars on hover / checked state */
+        .star-rating-container input[type="radio"]:checked ~ label,
+        .star-rating-container label:hover,
+        .star-rating-container label:hover ~ label {
+            color: #d3a307;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 12px;
+            background: navy;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.35rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+        }
+        .submit-btn:hover {
+            background: #0000cd;
+            transform: translateY(-2px);
+        }
+
+        /* FOOTER (exact copy from home.html) */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+        
+        .show-actions {
+            display: flex !important;
+        }
+        .hide-actions {
+            display: none !important;
+        }
+
+        @media (max-width: 850px) {
+            .reviews-container { grid-template-columns: 1fr; }
+            .navbar { height: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>⭐ Reviews</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- HERO -->
+    <div class="reviews-hero">
+        <h1>What Travellers Say About Us</h1>
+        <p>Real reviews from verified passengers · Join thousands of happy travelers</p>
+    </div>
+
+    <!-- REVIEWS AREA -->
+    <div class="reviews-container">
+        <!-- LIST SECTION -->
+        <div class="reviews-list-section" id="reviews-list">
+            {% for r in reviews %}
+            <div class="review-card" data-review-id="{{ r.id }}">
+                <div class="rev-header">
+                    <span class="rev-stars">
+                        {% if r.rating == 5 %}★★★★★{% elif r.rating == 4 %}★★★★☆{% elif r.rating == 3 %}★★★☆☆{% elif r.rating == 2 %}★★☆☆☆{% elif r.rating == 1 %}★☆☆☆☆{% else %}☆☆☆☆☆{% endif %}
+                    </span>
+                    <span class="rev-route">{{ r.route }}</span>
+                </div>
+                <p>"{{ r.review_text }}"</p>
+                <div class="rev-footer">
+                    <span class="rev-name">{{ r.name }}</span>
+                    <span class="rev-date">{{ r.created_at|date:"d M Y" }}</span>
+                </div>
+                <div class="review-actions {% if r.id in request.session.my_review_ids or request.session.frontend_user_name and request.session.frontend_user_name|lower == r.name|lower %}show-actions{% else %}hide-actions{% endif %}" style="gap: 12px; margin-top: 12px; padding-top: 10px; border-top: 1px dashed rgba(255, 255, 255, 0.08); font-size: 0.85rem;">
+                    <a href="javascript:void(0);" onclick="startEditReview('{{ r.id }}', '{{ r.route|escapejs }}', '{{ r.rating }}', '{{ r.review_text|escapejs }}')" style="color: #d3a307; text-decoration: none; font-weight: 600;">✏️ Edit</a>
+                    <form action="{% url 'reviews' %}" method="POST" class="delete-review-form" style="display: inline;" onsubmit="return prepareDelete(this);">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="delete">
+                        <input type="hidden" name="review_id" value="{{ r.id }}">
+                        <input type="hidden" name="name" class="delete-name-input" value="">
+                        <button type="submit" style="background: none; border: none; padding: 0; color: #ff4d4d; font-family: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;">🗑️ Delete</button>
+                    </form>
+                </div>
+            </div>
+            {% empty %}
+            <!-- REVIEW CARD 1 -->
+            <div class="review-card">
+                <div class="rev-header">
+                    <span class="rev-stars">★★★★★</span>
+                    <span class="rev-route">Bangalore → Chennai</span>
+                </div>
+                <p>"Booked a Volvo sleeper from Bangalore to Chennai in under 2 minutes. Smooth experience all the way!"</p>
+                <div class="rev-footer">
+                    <span class="rev-name">Arun Kumar</span>
+                    <span class="rev-date">10 June 2026</span>
+                </div>
+            </div>
+
+            <!-- REVIEW CARD 2 -->
+            <div class="review-card">
+                <div class="rev-header">
+                    <span class="rev-stars">★★★★★</span>
+                    <span class="rev-route">Kochi → Trivandrum</span>
+                </div>
+                <p>"The seat selection feature is amazing. I always get the window seat I want. Highly recommended!"</p>
+                <div class="rev-footer">
+                    <span class="rev-name">Priya Nair</span>
+                    <span class="rev-date">08 June 2026</span>
+                </div>
+            </div>
+
+            <!-- REVIEW CARD 3 -->
+            <div class="review-card">
+                <div class="rev-header">
+                    <span class="rev-stars">★★★★★</span>
+                    <span class="rev-route">Kochi → Mumbai</span>
+                </div>
+                <p>"Tatkal booking was super smooth. Got confirmed tickets in seconds and the PNR alert came instantly!"</p>
+                <div class="rev-footer">
+                    <span class="rev-name">Deepak Pillai</span>
+                    <span class="rev-date">04 June 2026</span>
+                </div>
+            </div>
+
+            <!-- REVIEW CARD 4 -->
+            <div class="review-card">
+                <div class="rev-header">
+                    <span class="rev-stars">★★★★☆</span>
+                    <span class="rev-route">Delhi → Jaipur</span>
+                </div>
+                <p>"Cancellation was instant and refund came back the same day. Zero convenience fee is a game changer."</p>
+                <div class="rev-footer">
+                    <span class="rev-name">Rahul Sharma</span>
+                    <span class="rev-date">28 May 2026</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- FORM SECTION -->
+        <div class="review-form-panel">
+            <h4 class="form-title" id="form-panel-title">Share Your Experience</h4>
+            <form action="{% url 'reviews' %}" method="POST" id="review-submit-form">
+                {% csrf_token %}
+                <input type="hidden" name="action" id="form-action" value="create">
+                <input type="hidden" name="review_id" id="form-review-id" value="">
+                
+                <div class="form-group">
+                    <label for="rev-input-name">Your Name</label>
+                    {% if request.session.frontend_user_name %}
+                        <input type="text" id="rev-input-name" name="name" value="{{ request.session.frontend_user_name }}" readonly style="background: rgba(255,255,255,0.03); color: rgba(255,255,255,0.5); cursor: not-allowed; border-color: rgba(255,255,255,0.05);">
+                    {% else %}
+                        <input type="text" id="rev-input-name" name="name" placeholder="Enter your name" required>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="rev-input-route">Travel Route (Optional)</label>
+                    <input type="text" id="rev-input-route" name="route" placeholder="e.g. Mumbai to Pune">
+                </div>
+                <div class="form-group">
+                    <label>Rating</label>
+                    <div class="star-rating-container" id="star-rating-box">
+                        <input type="radio" id="star-5" name="rating" value="5" required><label for="star-5">★</label>
+                        <input type="radio" id="star-4" name="rating" value="4"><label for="star-4">★</label>
+                        <input type="radio" id="star-3" name="rating" value="3"><label for="star-3">★</label>
+                        <input type="radio" id="star-2" name="rating" value="2"><label for="star-2">★</label>
+                        <input type="radio" id="star-1" name="rating" value="1"><label for="star-1">★</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="rev-input-text">Your Review</label>
+                    <textarea id="rev-input-text" name="review_text" placeholder="Write about your journey and support experience..." required></textarea>
+                </div>
+                <button type="submit" class="submit-btn" id="submit-btn-text">Post Review</button>
+                <div id="cancel-edit-container" style="display: none; text-align: center; margin-top: 15px;">
+                    <a href="javascript:void(0);" onclick="cancelEditReview()" style="color: #ff4d4d; font-family: 'Dancing Script', cursive; font-size: 1.25rem; text-decoration: none;">Cancel Edit</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- SCRIPTS -->
+    <script>
+        function startEditReview(id, route, rating, text) {
+            document.getElementById('form-action').value = 'update';
+            document.getElementById('form-review-id').value = id;
+            document.getElementById('form-panel-title').textContent = 'Edit Your Review';
+            document.getElementById('submit-btn-text').textContent = 'Update Review';
+            document.getElementById('cancel-edit-container').style.display = 'block';
+            
+            document.getElementById('rev-input-route').value = route;
+            document.getElementById('rev-input-text').value = text;
+            
+            // Check correct rating radio button
+            const radio = document.getElementById('star-' + rating);
+            if (radio) {
+                radio.checked = true;
+            }
+            
+            // Smooth scroll to form
+            document.getElementById('review-submit-form').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function cancelEditReview() {
+            document.getElementById('form-action').value = 'create';
+            document.getElementById('form-review-id').value = '';
+            document.getElementById('form-panel-title').textContent = 'Share Your Experience';
+            document.getElementById('submit-btn-text').textContent = 'Post Review';
+            document.getElementById('cancel-edit-container').style.display = 'none';
+            
+            document.getElementById('rev-input-route').value = '';
+            document.getElementById('rev-input-text').value = '';
+            
+            // Clear rating selection
+            const ratings = document.getElementsByName('rating');
+            for (let r of ratings) {
+                r.checked = false;
+            }
+        }
+
+        function prepareDelete(form) {
+            const confirmed = confirm('Are you sure you want to delete your review?');
+            if (!confirmed) return false;
+            
+            const nameInput = document.getElementById('rev-input-name');
+            if (nameInput) {
+                form.querySelector('.delete-name-input').value = nameInput.value.trim();
+            }
+            return true;
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const createdId = urlParams.get('created_id');
+            const deletedId = urlParams.get('deleted_id');
+
+            let myReviewIds = JSON.parse(localStorage.getItem('my_review_ids') || '[]');
+
+            if (createdId) {
+                const idNum = parseInt(createdId);
+                if (!myReviewIds.includes(idNum)) {
+                    myReviewIds.push(idNum);
+                    localStorage.setItem('my_review_ids', JSON.stringify(myReviewIds));
+                }
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            if (deletedId) {
+                const idNum = parseInt(deletedId);
+                myReviewIds = myReviewIds.filter(id => id !== idNum);
+                localStorage.setItem('my_review_ids', JSON.stringify(myReviewIds));
+                window.history.replaceState({}, document.title, window.location.pathname);
+            }
+
+            const scanReviewsVisibility = (typedName) => {
+                const nameClean = typedName ? typedName.trim().toLowerCase() : '';
+                document.querySelectorAll('.review-card').forEach(card => {
+                    const reviewId = parseInt(card.getAttribute('data-review-id'));
+                    const authorName = card.querySelector('.rev-name').textContent.trim().toLowerCase();
+                    const actionsDiv = card.querySelector('.review-actions');
+                    
+                    if (actionsDiv) {
+                        const sessionUserName = "{{ request.session.frontend_user_name|default:''|escapejs }}".toLowerCase();
+                        const isOwnerSession = sessionUserName ? sessionUserName === authorName : false;
+                        const isOwnerLocalStorage = myReviewIds.includes(reviewId);
+                        const isOwnerTypedName = nameClean && authorName === nameClean;
+                        
+                        if (isOwnerSession || isOwnerLocalStorage || isOwnerTypedName) {
+                            actionsDiv.style.display = 'flex';
+                        } else {
+                            actionsDiv.style.display = 'none';
+                        }
+                    }
+                });
+            };
+
+            // Initial scan
+            const initialNameInput = document.getElementById('rev-input-name');
+            scanReviewsVisibility(initialNameInput ? initialNameInput.value : '');
+
+            // Dynamic typed name change listener
+            if (initialNameInput) {
+                initialNameInput.addEventListener('input', (e) => {
+                    scanReviewsVisibility(e.target.value);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

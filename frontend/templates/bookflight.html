@@ -1,0 +1,518 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Flight - Easy Tickets</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        input, select, button {
+            font-family: inherit;
+        }
+        body {
+            background-color: #000;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* CONTENT LAYOUT */
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            flex-grow: 1;
+        }
+
+        .checkout-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 25px;
+            height: fit-content;
+        }
+
+        .card-title-custom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 10px;
+        }
+
+        /* FORM GRID & ELEMENTS */
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1.2fr 2fr 2fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 6px;
+        }
+        .form-control-custom {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 10px 14px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+        select.form-control-custom {
+            padding-right: 28px;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-moz-appearance: none;
+            background-image: url("data:image/svg+xml;utf8,<svg fill='white' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>");
+            background-repeat: no-repeat;
+            background-position: right 8px center;
+            background-size: 18px;
+            cursor: pointer;
+        }
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 8px rgba(211, 163, 7, 0.3);
+        }
+
+        .passenger-row {
+            border-bottom: 1px solid #1a1a4d;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+        }
+        .passenger-row h5 {
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+            color: #fff;
+        }
+
+        /* SUMMARY */
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .summary-total {
+            border-top: 1px dashed #1a1a4d;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.25rem;
+            color: #d3a307;
+        }
+
+        /* PAYMENT CHOICES */
+        .payment-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .payment-option:hover {
+            border-color: #d3a307;
+        }
+        .payment-option input[type="radio"] {
+            accent-color: #d3a307;
+            width: 18px;
+            height: 18px;
+        }
+
+        .pay-btn {
+            background: #4caf50;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.35rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+        }
+        .pay-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        /* OVERLAY LOADER & SUCCESS ANIMATION */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .spinner-custom {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #2a2a5a;
+            border-top: 5px solid #d3a307;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .success-tick {
+            width: 80px;
+            height: 80px;
+            background: #4caf50;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+            .form-grid-3 {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .form-grid-2 {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🎟️ Flight Ticket Checkout</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'searchflight' %}">
+                <img src="{% static 'home (1).png' %}" alt="Back">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Search</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN CHECKOUT LAYOUT -->
+    <div class="checkout-container">
+        <!-- Passenger & Travel Info -->
+        <div class="checkout-card">
+            <h4 class="card-title-custom">Passenger Details</h4>
+            <form id="booking-form" onsubmit="handlePayment(event)">
+                <div id="passenger-inputs">
+                    <div class="passenger-row">
+                        <h5>Traveler 1</h5>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label-custom">Title</label>
+                                <select class="form-control-custom" required>
+                                    <option value="Mr.">Mr.</option>
+                                    <option value="Mrs.">Mrs.</option>
+                                    <option value="Ms.">Ms.</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-custom">First Name</label>
+                                <input type="text" class="form-control-custom" placeholder="As on official ID" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-custom">Last Name</label>
+                                <input type="text" class="form-control-custom" placeholder="As on official ID" required>
+                            </div>
+                        </div>
+                        <div class="form-grid-3">
+                            <div class="form-group">
+                                <label class="form-label-custom">Gender</label>
+                                <select class="form-control-custom" required>
+                                    <option value="" disabled selected>Select</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Other">Other</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-custom">Meal Preference</label>
+                                <select class="form-control-custom">
+                                    <option value="None">None</option>
+                                    <option value="Veg meal">Vegetarian</option>
+                                    <option value="Non-Veg meal">Non-Vegetarian</option>
+                                    <option value="Fruit platter">Fruit Platter</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label-custom">Seat Preference</label>
+                                <select class="form-control-custom">
+                                    <option value="Window">Window</option>
+                                    <option value="Aisle">Aisle</option>
+                                    <option value="No preference" selected>No preference</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4 class="card-title-custom" style="margin-top: 30px;">Contact Information</h4>
+                <div class="form-grid-2">
+                    <div class="form-group">
+                        <label class="form-label-custom">Email Address</label>
+                        <input type="email" class="form-control-custom" placeholder="e.g. user@domain.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-custom">Mobile Number</label>
+                        <input type="tel" class="form-control-custom" placeholder="10-digit number" pattern="[0-9]{10}" required>
+                    </div>
+                </div>
+
+                <h4 class="card-title-custom" style="margin-top: 30px;">Payment Method</h4>
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="upi" checked>
+                    <span>UPI (Google Pay, PhonePe, BHIM)</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="card">
+                    <span>Credit / Debit / ATM Card</span>
+                </label>
+                <label class="payment-option">
+                    <input type="radio" name="payment_method" value="netbanking">
+                    <span>Net Banking</span>
+                </label>
+
+                <button type="submit" class="pay-btn">Confirm & Pay</button>
+            </form>
+        </div>
+
+        <!-- Right: Invoice / Price Summary -->
+        <div class="checkout-card">
+            <h4 class="card-title-custom">Booking Summary</h4>
+            <div class="summary-row">
+                <span style="color:#aaa;">Airline:</span>
+                <strong id="summary-airline">Vistara</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Flight Code:</span>
+                <strong id="summary-flight">UK-951</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Route:</span>
+                <strong>DEL → BOM (T2)</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Departure Date:</span>
+                <strong>18 June 2026</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Cabin Class:</span>
+                <strong>Economy</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Base Fare:</span>
+                <strong id="summary-base-fare">₹0</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Taxes & Airport Fee:</span>
+                <strong id="summary-tax">₹0</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Convenience Fee:</span>
+                <strong>₹300</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount:</span>
+                <span id="summary-total-fare">₹0</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- MOCK PAYMENT OVERLAY -->
+    <div class="overlay" id="payment-overlay">
+        <div class="spinner-custom" id="payment-spinner"></div>
+        <div class="success-tick" id="payment-success">✔</div>
+        <h4 id="status-text" style="font-family:'Dancing Script',cursive; font-size:1.8rem; color:#d3a307;">Processing Secure Payment...</h4>
+        <p id="sub-status-text" style="color:#aaa; font-size:0.9rem;">Please do not refresh or close the page.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Load data from URL search parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const airlineParam = urlParams.get('airline') || 'Vistara';
+        const numberParam = urlParams.get('number') || 'UK-951';
+        const totalFareParam = parseInt(urlParams.get('fare')) || 4899;
+
+        // Base & fees
+        const convenienceFee = 300;
+        const taxAmount = Math.round((totalFareParam - convenienceFee) * 0.15);
+        const baseFare = totalFareParam - convenienceFee - taxAmount;
+
+        // Update Summary Card
+        document.getElementById('summary-airline').innerText = airlineParam;
+        document.getElementById('summary-flight').innerText = numberParam;
+        document.getElementById('summary-base-fare').innerText = '₹' + baseFare.toLocaleString('en-IN');
+        document.getElementById('summary-tax').innerText = '₹' + taxAmount.toLocaleString('en-IN');
+        document.getElementById('summary-total-fare').innerText = '₹' + totalFareParam.toLocaleString('en-IN');
+
+        function handlePayment(event) {
+            event.preventDefault();
+
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            const fare = totalFareParam;
+            const type = 'flight';
+            const item = airlineParam + ' (' + numberParam + ')';
+
+            // Create target URL
+            let targetUrl = '';
+            if (paymentMethod === 'upi') {
+                targetUrl = "{% url 'upi' %}";
+                const upiUri = `upi://pay?pa=easytickets@upi&pn=Easy%20Tickets&am=${fare}&cu=INR&tn=${encodeURIComponent(item)}`;
+                window.location.href = upiUri;
+                setTimeout(() => {
+                    window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+                }, 800);
+            } else {
+                if (paymentMethod === 'card') {
+                    targetUrl = "{% url 'card' %}";
+                } else if (paymentMethod === 'netbanking') {
+                    targetUrl = "{% url 'netbanking' %}";
+                }
+                window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+            }
+        }
+    </script>
+</body>
+</html>

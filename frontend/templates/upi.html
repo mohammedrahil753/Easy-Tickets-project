@@ -1,0 +1,584 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Checkout - Easy Tickets</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        input, button { font-family: inherit; }
+        
+        body {
+            background-color: #000;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* MAIN CHECKOUT LAYOUT */
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,50,0.3);
+            margin-bottom: 25px;
+        }
+
+        .card-title-custom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 10px;
+        }
+
+        /* UPI APPS SELECTOR */
+        .upi-apps-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .upi-app-btn {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 10px;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: #fff;
+            font-weight: 500;
+            font-size: 0.9rem;
+        }
+
+        .upi-app-btn:hover {
+            border-color: #d3a307;
+            background: #181844;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(211, 163, 7, 0.15);
+        }
+
+        .upi-app-logo {
+            font-size: 1.8rem;
+        }
+
+        /* QR CODE DISPLAY */
+        .qr-section {
+            text-align: center;
+            padding: 20px;
+            background: #111130;
+            border-radius: 12px;
+            border: 1px solid #2a2a5a;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .qr-placeholder {
+            width: 180px;
+            height: 180px;
+            background: #fff;
+            border-radius: 8px;
+            padding: 10px;
+            margin: 15px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        /* Mock QR Graphic */
+        .qr-graphic {
+            width: 160px;
+            height: 160px;
+            background-image: repeating-linear-gradient(0deg, #000, #000 4px, transparent 4px, transparent 8px),
+                              repeating-linear-gradient(90deg, #000, #000 4px, #fff 4px, #fff 8px);
+            opacity: 0.85;
+            position: relative;
+        }
+        .qr-graphic::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; width: 35px; height: 35px; border: 8px solid #000; background: #fff;
+        }
+        .qr-graphic::after {
+            content: '';
+            position: absolute;
+            top: 0; right: 0; width: 35px; height: 35px; border: 8px solid #000; background: #fff;
+        }
+        .qr-corner-bottom {
+            position: absolute;
+            bottom: 10px; left: 10px; width: 35px; height: 35px; border: 8px solid #000; background: #fff;
+            z-index: 5;
+        }
+
+        .timer-badge {
+            font-size: 1.1rem;
+            color: #ff5252;
+            font-weight: bold;
+            margin-top: 10px;
+            letter-spacing: 1px;
+        }
+
+        .pulse-text {
+            font-size: 0.85rem;
+            color: #aaa;
+            margin-top: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.6; }
+            50% { opacity: 1; }
+            100% { opacity: 0.6; }
+        }
+
+        /* FORM ELEMENTS */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control-custom {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 10px rgba(211, 163, 7, 0.25);
+        }
+
+        .pay-btn {
+            background: #4caf50;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        .pay-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        /* INVOICE SUMMARY */
+        .summary-title {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 8px;
+        }
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+        .summary-total {
+            border-top: 1px dashed #1a1a4d;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #d3a307;
+        }
+
+        /* OVERLAY MOCK PROCESSING */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .spinner-custom {
+            width: 65px;
+            height: 65px;
+            border: 5px solid #2a2a5a;
+            border-top: 5px solid #d3a307;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .success-tick {
+            width: 80px;
+            height: 80px;
+            background: #4caf50;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+            .upi-apps-grid { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🎟️ UPI Checkout</h3>
+        </div>
+        <div class="profile">
+            <a href="javascript:history.back()">
+                <img src="{% static 'home (1).png' %}" alt="Back">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Booking</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENT LAYOUT -->
+    <div class="checkout-container">
+        
+        <!-- Left: UPI Options & QR Code -->
+        <div>
+            <!-- UPI App Shortcuts -->
+            <div class="checkout-card">
+                <h4 class="card-title-custom">Pay via UPI App</h4>
+                <div class="upi-apps-grid">
+                    <div class="upi-app-btn" onclick="triggerMockAppPay('Google Pay')">
+                        <span class="upi-app-logo">🔵</span>
+                        <span>Google Pay</span>
+                    </div>
+                    <div class="upi-app-btn" onclick="triggerMockAppPay('PhonePe')">
+                        <span class="upi-app-logo">🟣</span>
+                        <span>PhonePe</span>
+                    </div>
+                    <div class="upi-app-btn" onclick="triggerMockAppPay('Paytm')">
+                        <span class="upi-app-logo">🌐</span>
+                        <span>Paytm</span>
+                    </div>
+                </div>
+
+                <!-- Manual UPI Entry Form -->
+                <form id="upi-id-form" onsubmit="triggerUPILinkPay(event)">
+                    <div class="form-group">
+                        <label class="form-label-custom">Enter UPI ID (VPA)</label>
+                        <input type="text" id="upi-vpa-input" class="form-control-custom" placeholder="e.g. mobile@ybl, name@okaxis" required>
+                        <p style="font-size:0.75rem; color:#888; margin-top:5px;">Your VPA is generally your phone number or name followed by @bankname.</p>
+                    </div>
+                    <button type="submit" class="pay-btn">Verify & Pay</button>
+                </form>
+            </div>
+
+            <!-- QR Code Section -->
+            <div class="checkout-card qr-section">
+                <h4 style="color:#d3a307; font-family:'Dancing Script',cursive; font-size:1.6rem; border-bottom:1px dashed #2a2a5a; width:100%; padding-bottom:8px; margin-bottom:10px;">Scan QR Code to Pay</h4>
+                <p style="font-size:0.88rem; color:#ccc;">Open any UPI payment app on your smartphone and scan this code.</p>
+                
+                <div class="qr-placeholder">
+                    <div class="qr-graphic"></div>
+                    <div class="qr-corner-bottom"></div>
+                </div>
+
+                <div class="timer-badge" id="qr-timer">05:00</div>
+                <div class="pulse-text">⏳ Awaiting payment confirmation...</div>
+            </div>
+        </div>
+
+        <!-- Right: Invoice details -->
+        <div class="checkout-card" style="height:fit-content;">
+            <h4 class="summary-title">Payment Summary</h4>
+            <div class="summary-row">
+                <span style="color:#aaa;">Booking Type:</span>
+                <strong id="summary-type" style="text-transform: capitalize;">Flight</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Item details:</span>
+                <strong id="summary-item">Vistara (UK-951)</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount:</span>
+                <span id="summary-total">₹0</span>
+            </div>
+            <div style="margin-top:20px; font-size:0.8rem; color:#888; display:flex; align-items:center; gap:8px;">
+                <span>🛡️</span>
+                <span>Payments are processed securely via UPI network.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MOCK LOADING OVERLAY -->
+    <div class="overlay" id="payment-overlay">
+        <div class="spinner-custom" id="payment-spinner"></div>
+        <div class="success-tick" id="payment-success">✔</div>
+        <h4 id="status-text" style="font-family:'Dancing Script',cursive; font-size:1.8rem; color:#d3a307;">Awaiting authorization on your device...</h4>
+        <p id="sub-status-text" style="color:#aaa; font-size:0.9rem;">Please approve the request in your UPI App within 5 minutes.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Extract URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const fare = parseInt(urlParams.get('fare')) || 1500;
+        const type = urlParams.get('type') || 'booking';
+        const item = urlParams.get('item') || 'Easy Tickets Service';
+
+        // Update UI Summary Box
+        document.getElementById('summary-type').innerText = type;
+        document.getElementById('summary-item').innerText = item;
+        document.getElementById('summary-total').innerText = '₹' + fare.toLocaleString('en-IN');
+
+        // QR CODE Countdown Timer (5 Minutes)
+        let totalSeconds = 300;
+        const timerElement = document.getElementById('qr-timer');
+
+        const countdownInterval = setInterval(() => {
+            if (totalSeconds <= 0) {
+                clearInterval(countdownInterval);
+                timerElement.innerText = "EXPIRED";
+                timerElement.style.color = "#888";
+                alert("The QR code has expired. Please refresh the page to generate a new transaction request.");
+                return;
+            }
+            totalSeconds--;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            timerElement.innerText = 
+                (minutes < 10 ? '0' : '') + minutes + ':' + 
+                (seconds < 10 ? '0' : '') + seconds;
+        }, 1000);
+
+        // Overlay Screen variables
+        const overlay = document.getElementById('payment-overlay');
+        const spinner = document.getElementById('payment-spinner');
+        const success = document.getElementById('payment-success');
+        const statusText = document.getElementById('status-text');
+        const subStatusText = document.getElementById('sub-status-text');
+
+        // Pay via specific App button click
+        function triggerMockAppPay(appName) {
+            // Trigger deep link for UPI apps
+            const upiUri = `upi://pay?pa=easytickets@upi&pn=Easy%20Tickets&am=${fare}&cu=INR&tn=${encodeURIComponent(item)}`;
+            window.location.href = upiUri;
+
+            overlay.style.display = 'flex';
+            statusText.innerText = `Redirecting to ${appName}...`;
+            subStatusText.innerText = `Please authenticate the transaction inside the ${appName} interface.`;
+
+            // Step 1: Simulating redirect and user approval
+            setTimeout(() => {
+                statusText.innerText = "Verifying Transaction Authenticity...";
+                subStatusText.innerText = "Receiving clearance from UPI network. Please wait.";
+
+                // Step 2: Confirmation
+                setTimeout(() => {
+                    spinner.style.display = 'none';
+                    success.style.display = 'flex';
+                    statusText.innerText = 'Payment Complete!';
+                    statusText.style.color = '#4caf50';
+                    subStatusText.innerText = 'Redirecting to your dashboard...';
+
+                    // Redirect
+                    setTimeout(() => {
+                        window.location.href = "{% url 'bookings' %}?success=1";
+                    }, 1800);
+                }, 2000);
+
+            }, 2500);
+        }
+
+        // Pay via manual UPI ID entry
+        function triggerUPILinkPay(event) {
+            event.preventDefault();
+
+            const vpaInput = document.getElementById('upi-vpa-input').value.trim();
+
+            // Simple validation regex for UPI IDs
+            const upiPattern = /^[\w\.\-_]{3,20}@[a-zA-Z]{2,15}$/;
+            if (!upiPattern.test(vpaInput)) {
+                alert("Please enter a valid UPI ID (e.g. user@okhdfcbank or 9876543210@ybl).");
+                return;
+            }
+
+            // Trigger deep link for custom customer UPI ID
+            const upiUri = `upi://pay?pa=${vpaInput}&pn=Easy%20Tickets&am=${fare}&cu=INR&tn=${encodeURIComponent(item)}`;
+            window.location.href = upiUri;
+
+            overlay.style.display = 'flex';
+            statusText.innerText = `Request Sent to ${vpaInput}`;
+            subStatusText.innerText = `Please open your mobile payment app linked with ${vpaInput} to approve the transaction.`;
+
+            // Phase 1: Mock Approval
+            setTimeout(() => {
+                statusText.innerText = "Request Approved! Securely transferring funds...";
+                subStatusText.innerText = "Please wait while we confirm your tickets.";
+
+                // Phase 2: Transaction Success
+                setTimeout(() => {
+                    spinner.style.display = 'none';
+                    success.style.display = 'flex';
+                    statusText.innerText = 'Payment Successful!';
+                    statusText.style.color = '#4caf50';
+                    subStatusText.innerText = 'Redirecting to bookings dashboard...';
+
+                    setTimeout(() => {
+                        window.location.href = "{% url 'bookings' %}?success=1";
+                    }, 1800);
+                }, 2000);
+
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

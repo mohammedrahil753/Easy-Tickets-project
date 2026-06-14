@@ -1,0 +1,230 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terms & Conditions - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* CONTENT AREA */
+        .content-container {
+            flex-grow: 1;
+            padding: 50px 20px;
+            background: radial-gradient(circle at center, #000030 0%, #000 80%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .content-card {
+            background: rgba(10, 10, 42, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,150,0.25);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-title {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid #1a1a4d;
+            padding-bottom: 15px;
+        }
+
+        .content-body h4 {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+
+        .content-body p {
+            line-height: 1.6;
+            color: #ddd;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .content-body ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .content-body li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 768px) {
+            .content-card { padding: 25px; }
+            .content-title { font-size: 2.2rem; }
+            .navbar { height: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>📜 Terms & Conditions</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Home</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTROLLER -->
+    <div class="content-container">
+        <div class="content-card">
+            <h2 class="content-title">Terms of Service</h2>
+            <div class="content-body">
+                <p>Welcome to Easy Tickets. By accessing, browsing, or using this website to book Bus, Train, or Flight tickets, you agree to comply with and be bound by the following Terms & Conditions. Please read them carefully before using our booking services.</p>
+
+                <h4>1. Acceptance of Terms</h4>
+                <p>By registering an account or placing a booking on Easy Tickets, you acknowledge that you have read, understood, and agreed to these terms. If you do not agree with any part of these terms, you must not use our website or services.</p>
+
+                <h4>2. Booking and Payments</h4>
+                <p>All bookings made through Easy Tickets are subject to seat availability and payment confirmation. You agree to provide accurate and complete personal details (such as names matching your government-issued ID, contact info) when creating a booking.</p>
+                <ul>
+                    <li>Easy Tickets operates with <strong>Zero Convenience Fees</strong>. The final ticketing price matches the operators' standard fare, excluding specific government taxes or external banking charges where applicable.</li>
+                    <li>Payments are processed securely via encrypted gateways. Easy Tickets is not liable for failed transactions caused by bank technical issues or network drops.</li>
+                </ul>
+
+                <h4>3. Cancellation & Refund Policy</h4>
+                <p>Cancellation policies vary based on the specific travel operator (air carrier, rail authority, or bus operator). Users must check the individual policy during booking checkout.</p>
+                <ul>
+                    <li><strong>Free Cancellation:</strong> Easy Tickets allows free cancellations on selected routes up to 24 hours prior to the scheduled departure time.</li>
+                    <li><strong>Instant Refund:</strong> Eligible cancellation refunds are processed instantly and returned to your original payment channel, though processing times may vary based on bank clearings.</li>
+                </ul>
+
+                <h4>4. User Conduct</h4>
+                <p>You agree to use this platform only for legitimate bookings. Speculative, false, or fraudulent reservations are strictly prohibited. Easy Tickets reserves the right to cancel accounts or invalidate tickets if fraudulent activity is detected.</p>
+
+                <h4>5. Limitation of Liability</h4>
+                <p>Easy Tickets acts as an intermediary booking agent connecting customers with travel operators (Airlines, Railway systems, Bus lines). We are not responsible for delays, service cancellations, baggage loss, or accidents occurring during your trip. All service claims must be raised directly with the respective travel operator.</p>
+
+                <h4>6. Changes to Terms</h4>
+                <p>Easy Tickets reserves the right to modify these Terms & Conditions at any time without prior notice. The updated terms will be posted immediately on this page, and your continued use of our platform constitutes acceptance of those changes.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contact">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

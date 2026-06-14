@@ -1,0 +1,905 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secure Card Payment - Easy Tickets</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        input,
+        button {
+            font-family: inherit;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes pageLoad {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo-text p {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .connect h3 {
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .profile img {
+            height: 30px;
+        }
+
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .profile a:hover {
+            color: #776a6ace;
+            transition: color 0.3s ease;
+            transform: translate(2px, -3px);
+        }
+
+        /* MAIN CHECKOUT LAYOUT */
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 50, 0.3);
+        }
+
+        .card-title-custom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 10px;
+        }
+
+        /* 3D CREDIT CARD DISPLAY */
+        .card-preview-wrapper {
+            perspective: 1000px;
+            width: 100%;
+            max-width: 380px;
+            margin: 0 auto 30px auto;
+            height: 220px;
+        }
+
+        .credit-card-preview {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .credit-card-preview.flipped {
+            transform: rotateY(180deg);
+        }
+
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 15px;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            background: linear-gradient(135deg, #1d1b4c 0%, #0c0822 100%);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+
+        .card-face::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(211, 163, 7, 0.08) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .card-face-back {
+            transform: rotateY(180deg);
+            padding: 20px 0;
+            justify-content: flex-start;
+            gap: 20px;
+        }
+
+        .card-chip {
+            width: 45px;
+            height: 35px;
+            background: linear-gradient(135deg, #ffd700 0%, #d3a307 100%);
+            border-radius: 5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-chip::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+            top: 0;
+            left: 0;
+            background-image: linear-gradient(90deg, transparent 50%, rgba(0, 0, 0, 0.1) 50%),
+                linear-gradient(transparent 50%, rgba(0, 0, 0, 0.1) 50%);
+            background-size: 10px 10px;
+        }
+
+        .card-brand {
+            font-size: 1.5rem;
+            font-weight: bold;
+            font-style: italic;
+            color: #d3a307;
+            text-align: right;
+            font-family: 'Outfit', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .card-number-display {
+            font-size: 1.35rem;
+            letter-spacing: 3px;
+            word-spacing: 4px;
+            color: #fff;
+            font-family: monospace;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.6);
+            margin: 20px 0 10px 0;
+        }
+
+        .card-holder-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+        }
+
+        .card-label {
+            font-size: 0.65rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 2px;
+        }
+
+        .card-value {
+            font-size: 0.9rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 200px;
+        }
+
+        .card-stripe {
+            height: 45px;
+            background: #000;
+            width: 100%;
+        }
+
+        .card-signature-area {
+            background: #eee;
+            height: 35px;
+            width: 80%;
+            margin-left: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            color: #000;
+            font-family: monospace;
+            font-size: 1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            border-radius: 4px;
+        }
+
+        /* CARD FORM */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control-custom {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 10px rgba(211, 163, 7, 0.25);
+        }
+
+        .form-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .pay-btn {
+            background: #4caf50;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
+        }
+
+        .pay-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.4);
+        }
+
+        /* PAYMENT SUMMARY */
+        .summary-title {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .summary-total {
+            border-top: 1px dashed #1a1a4d;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #d3a307;
+        }
+
+        /* OTP MODAL OVERLAY */
+        .otp-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .otp-card {
+            background: #0a0a2a;
+            border: 2px solid #2a2a5a;
+            border-radius: 16px;
+            padding: 35px;
+            max-width: 420px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 15px 40px rgba(0, 0, 100, 0.4);
+            animation: modalPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes modalPop {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .otp-icon {
+            font-size: 3rem;
+            color: #d3a307;
+            margin-bottom: 15px;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .otp-field {
+            width: 45px;
+            height: 45px;
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 8px;
+            color: #fff;
+            font-size: 1.4rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .otp-field:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 8px rgba(211, 163, 7, 0.4);
+        }
+
+        /* SCREEN LOADER IN OVERLAY */
+        .spinner-custom {
+            width: 60px;
+            height: 60px;
+            border: 5px solid #2a2a5a;
+            border-top: 5px solid #d3a307;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px auto;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .success-tick {
+            width: 70px;
+            height: 70px;
+            background: #4caf50;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            margin: 0 auto 20px auto;
+            animation: pop 0.4s ease-out;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0);
+            }
+
+            80% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            width: 100%;
+        }
+
+        .footer img {
+            height: 30px;
+        }
+
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer a:hover {
+            transform: translateY(-5px);
+        }
+
+        .footer a:hover img {
+            transform: scale(1.15);
+        }
+
+        .footer a:hover h3 {
+            color: #d3a307;
+        }
+
+        .footer h3 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">
+                    EASY</p>
+                <p
+                    style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">
+                    Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>💳 Card Checkout</h3>
+        </div>
+        <div class="profile">
+            <a href="javascript:history.back()">
+                <img src="{% static 'home (1).png' %}" alt="Back">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Booking</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENT LAYOUT -->
+    <div class="checkout-container">
+
+        <!-- Left: Card Input Details & Preview -->
+        <div>
+            <!-- Visual Credit Card Preview -->
+            <div class="card-preview-wrapper">
+                <div class="credit-card-preview" id="visual-card">
+                    <!-- FRONT FACE -->
+                    <div class="card-face">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <div class="card-chip"></div>
+                            <div class="card-brand" id="card-brand-display">VISA</div>
+                        </div>
+                        <div class="card-number-display" id="card-number-preview">•••• •••• •••• ••••</div>
+                        <div class="card-holder-wrapper">
+                            <div>
+                                <div class="card-label">Card Holder</div>
+                                <div class="card-value" id="card-holder-preview">Your Name</div>
+                            </div>
+                            <div style="text-align:right;">
+                                <div class="card-label">Expires</div>
+                                <div class="card-value" id="card-expiry-preview">MM/YY</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BACK FACE -->
+                    <div class="card-face card-face-back">
+                        <div class="card-stripe"></div>
+                        <div>
+                            <div class="card-label" style="margin-left: 20px;">CVV</div>
+                            <div class="card-signature-area" id="card-cvv-preview">•••</div>
+                        </div>
+                        <div
+                            style="text-align: center; color: rgba(255,255,255,0.4); font-size: 0.65rem; padding: 0 10px;">
+                            This card is simulated for secure booking demonstration purposes.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card Entry Form -->
+            <div class="checkout-card">
+                <form id="card-form" onsubmit="triggerOTP(event)" autocomplete="off">
+                    <div class="form-group">
+                        <label class="form-label-custom">Card Number</label>
+                        <input type="text" id="card-number-input" class="form-control-custom"
+                            placeholder="XXXX XXXX XXXX XXXX" maxlength="19" required autocomplete="cc-number" readonly
+                            onfocus="this.removeAttribute('readonly');">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label-custom">Cardholder Name</label>
+                        <input type="text" id="card-holder-input" class="form-control-custom"
+                            placeholder="Name as printed on card" required autocomplete="cc-name" readonly
+                            onfocus="this.removeAttribute('readonly');">
+                    </div>
+                    <div class="form-grid-2">
+                        <div class="form-group">
+                            <label class="form-label-custom">Expiration Date</label>
+                            <input type="text" id="card-expiry-input" class="form-control-custom" placeholder="MM/YY"
+                                maxlength="5" required autocomplete="cc-exp" readonly
+                                onfocus="this.removeAttribute('readonly');">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-custom">CVV</label>
+                            <input type="password" id="card-cvv-input" class="form-control-custom" placeholder="CVV"
+                                maxlength="4" required autocomplete="cc-csc" readonly
+                                onfocus="this.removeAttribute('readonly');">
+                        </div>
+                    </div>
+                    <button type="submit" class="pay-btn" id="pay-button-label">Pay Now</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- Right: Invoice details -->
+        <div class="checkout-card" style="height:fit-content;">
+            <h4 class="summary-title">Payment Summary</h4>
+            <div class="summary-row">
+                <span style="color:#aaa;">Booking Type:</span>
+                <strong id="summary-type" style="text-transform: capitalize;">Flight</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Item details:</span>
+                <strong id="summary-item">Vistara (UK-951)</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount:</span>
+                <span id="summary-total">₹0</span>
+            </div>
+            <div style="margin-top:20px; font-size:0.8rem; color:#888; display:flex; align-items:center; gap:8px;">
+                <span>🛡️</span>
+                <span>Your checkout is secured with 256-bit SSL encryption.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- OTP MODAL -->
+    <div class="otp-modal" id="otp-modal-overlay">
+        <!-- FORM STATUS / OTP BOX -->
+        <div class="otp-card" id="otp-form-content">
+            <div style="text-align: right; margin-top: -15px; margin-right: -15px; margin-bottom: 10px;">
+                <span style="cursor:pointer; font-size:1.6rem; color:#888; line-height:1;"
+                    onclick="closeOTPModal()">×</span>
+            </div>
+            <div class="otp-icon">🔒</div>
+            <h3 style="color:#d3a307; margin-bottom:10px;">Bank Verification</h3>
+            <p style="font-size:0.9rem; color:#ccc;">We have sent a 6-digit One Time Password (OTP) to your registered
+                mobile number ending with *9823.</p>
+
+            <div class="otp-inputs">
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'otp2')" id="otp1" required>
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'otp3')" id="otp2" required>
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'otp4')" id="otp3" required>
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'otp5')" id="otp4" required>
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'otp6')" id="otp5" required>
+                <input type="text" class="otp-field" maxlength="1" onkeyup="moveFocus(this, 'submit')" id="otp6"
+                    required>
+            </div>
+
+            <button type="button" class="pay-btn" style="margin-bottom: 10px;" onclick="verifyOTP()">Submit OTP</button>
+            <button type="button" class="pay-btn"
+                style="background:#ff5252; margin-bottom: 15px; box-shadow: 0 4px 15px rgba(255, 82, 82, 0.2);"
+                onclick="closeOTPModal()">Cancel Transaction</button>
+            <p style="font-size:0.82rem; color:#aaa;">Didn't receive code? <a href="#"
+                    style="color:#d3a307; text-decoration:none;" onclick="resendOTP(event)">Resend Code</a></p>
+        </div>
+
+        <!-- TRANSACTION PROCESSING LOADER -->
+        <div class="otp-card" id="processing-loader" style="display:none;">
+            <div class="spinner-custom" id="payment-spinner"></div>
+            <div class="success-tick" id="payment-success">✔</div>
+            <h4 id="status-text" style="font-family:'Dancing Script',cursive; font-size:1.8rem; color:#d3a307;">
+                Processing secure transaction...</h4>
+            <p id="sub-status-text" style="color:#aaa; font-size:0.9rem; margin-top:5px;">Please do not refresh or press
+                back.</p>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Extract URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const fare = parseInt(urlParams.get('fare')) || 1500;
+        const type = urlParams.get('type') || 'booking';
+        const item = urlParams.get('item') || 'Easy Tickets Service';
+
+        // Update UI Summary Box
+        document.getElementById('summary-type').innerText = type;
+        document.getElementById('summary-item').innerText = item;
+        document.getElementById('summary-total').innerText = '₹' + fare.toLocaleString('en-IN');
+        document.getElementById('pay-button-label').innerText = 'Confirm & Pay ₹' + fare.toLocaleString('en-IN');
+
+        // References to Card Inputs and Preview Displays
+        const visualCard = document.getElementById('visual-card');
+        const numberInput = document.getElementById('card-number-input');
+        const holderInput = document.getElementById('card-holder-input');
+        const expiryInput = document.getElementById('card-expiry-input');
+        const cvvInput = document.getElementById('card-cvv-input');
+
+        const numberPreview = document.getElementById('card-number-preview');
+        const holderPreview = document.getElementById('card-holder-preview');
+        const expiryPreview = document.getElementById('card-expiry-preview');
+        const cvvPreview = document.getElementById('card-cvv-preview');
+        const brandDisplay = document.getElementById('card-brand-display');
+
+        // Card number formatting and preview sync
+        numberInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\s+/g, '').replace(/[^0-9]/gi, '');
+            let formatted = '';
+            for (let i = 0; i < val.length; i++) {
+                if (i > 0 && i % 4 === 0) formatted += ' ';
+                formatted += val[i];
+            }
+            e.target.value = formatted;
+            numberPreview.innerText = formatted || '•••• •••• •••• ••••';
+
+            // Detect card brand
+            if (val.startsWith('4')) {
+                brandDisplay.innerText = 'VISA';
+            } else if (val.startsWith('51') || val.startsWith('52') || val.startsWith('53') || val.startsWith('54') || val.startsWith('55')) {
+                brandDisplay.innerText = 'Mastercard';
+            } else if (val.startsWith('34') || val.startsWith('37')) {
+                brandDisplay.innerText = 'AMEX';
+            } else if (val.startsWith('60') || val.startsWith('65')) {
+                brandDisplay.innerText = 'RuPay';
+            } else {
+                brandDisplay.innerText = 'CARD';
+            }
+        });
+
+        // Holder name preview sync
+        holderInput.addEventListener('input', (e) => {
+            holderPreview.innerText = e.target.value.toUpperCase() || 'YOUR NAME';
+        });
+
+        // Expiry formatting (MM/YY) and preview sync
+        expiryInput.addEventListener('input', (e) => {
+            let val = e.target.value.replace(/\//g, '').replace(/[^0-9]/gi, '');
+            if (val.length >= 2) {
+                e.target.value = val.slice(0, 2) + '/' + val.slice(2, 4);
+            } else {
+                e.target.value = val;
+            }
+            expiryPreview.innerText = e.target.value || 'MM/YY';
+        });
+
+        // CVV flip triggers
+        cvvInput.addEventListener('focus', () => {
+            visualCard.classList.add('flipped');
+        });
+        cvvInput.addEventListener('blur', () => {
+            visualCard.classList.remove('flipped');
+        });
+        cvvInput.addEventListener('input', (e) => {
+            let dots = '•'.repeat(e.target.value.length);
+            cvvPreview.innerText = dots || '•••';
+        });
+
+        // OTP Modal Management
+        const otpOverlay = document.getElementById('otp-modal-overlay');
+        const otpContent = document.getElementById('otp-form-content');
+        const processingLoader = document.getElementById('processing-loader');
+
+        function triggerOTP(event) {
+            event.preventDefault();
+            otpOverlay.style.display = 'flex';
+        }
+
+        function moveFocus(current, nextFieldId) {
+            if (current.value.length >= 1) {
+                if (nextFieldId !== 'submit') {
+                    document.getElementById(nextFieldId).focus();
+                } else {
+                    current.blur();
+                }
+            }
+        }
+
+        function verifyOTP() {
+            // Check if all fields are filled
+            let filled = true;
+            for (let i = 1; i <= 6; i++) {
+                if (document.getElementById('otp' + i).value === "") {
+                    filled = false;
+                    break;
+                }
+            }
+            if (!filled) {
+                alert("Please enter the complete 6-digit OTP code.");
+                return;
+            }
+
+            // Hide OTP inputs, show Processing screen
+            otpContent.style.display = 'none';
+            processingLoader.style.display = 'block';
+
+            const spinner = document.getElementById('payment-spinner');
+            const success = document.getElementById('payment-success');
+            const statusText = document.getElementById('status-text');
+            const subStatusText = document.getElementById('sub-status-text');
+
+            // Phase 1: Processing
+            setTimeout(() => {
+                spinner.style.display = 'none';
+                success.style.display = 'flex';
+                statusText.innerText = 'Payment Successful!';
+                statusText.style.color = '#4caf50';
+                subStatusText.innerText = 'Confirming bookings with the operator...';
+
+                // Phase 2: Redirect to dashboard
+                setTimeout(() => {
+                    window.location.href = "{% url 'bookings' %}?success=1";
+                }, 1800);
+            }, 2500);
+        }
+
+        function resendOTP(event) {
+            event.preventDefault();
+            alert("A new OTP passcode has been re-sent to your mobile.");
+            // Reset OTP fields
+            for (let i = 1; i <= 6; i++) {
+                document.getElementById('otp' + i).value = "";
+            }
+            document.getElementById('otp1').focus();
+        }
+
+        function closeOTPModal() {
+            // Hide OTP modal overlay
+            document.getElementById('otp-modal-overlay').style.display = 'none';
+            // Restore forms display states
+            document.getElementById('otp-form-content').style.display = 'block';
+            document.getElementById('processing-loader').style.display = 'none';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const clearInputs = () => {
+                document.querySelectorAll('form input').forEach(input => {
+                    if (input.type !== 'hidden') {
+                        input.value = '';
+                    }
+                });
+            };
+            clearInputs();
+            setTimeout(clearInputs, 50);
+            setTimeout(clearInputs, 150);
+
+            setTimeout(() => {
+                document.querySelectorAll('form input').forEach(input => {
+                    input.removeAttribute('readonly');
+                });
+            }, 200);
+        });
+
+    </script>
+</body>
+
+</html>

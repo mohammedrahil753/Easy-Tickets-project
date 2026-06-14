@@ -1,0 +1,808 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Net Banking - Easy Tickets</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap"
+        rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        input,
+        select,
+        button {
+            font-family: inherit;
+        }
+
+        body {
+            background-color: #000;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        @keyframes pageLoad {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo img {
+            height: 40px;
+        }
+
+        .logo-text p {
+            margin: 0;
+            font-size: 18px;
+        }
+
+        .connect h3 {
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 30px;
+            margin: 0;
+        }
+
+        .profile img {
+            height: 30px;
+        }
+
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+        }
+
+        .profile a:hover {
+            color: #776a6ace;
+            transition: color 0.3s ease;
+            transform: translate(2px, -3px);
+        }
+
+        /* MAIN CHECKOUT LAYOUT */
+        .checkout-container {
+            max-width: 1000px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 40px;
+            flex-grow: 1;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 50, 0.3);
+        }
+
+        .card-title-custom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 10px;
+        }
+
+        /* BANK GRID */
+        .banks-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .bank-option {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .bank-option:hover {
+            border-color: #d3a307;
+            background: #181844;
+            transform: translateY(-2px);
+        }
+
+        .bank-option.selected {
+            border-color: #d3a307;
+            background: #1a1a4f;
+            box-shadow: 0 0 12px rgba(211, 163, 7, 0.2);
+        }
+
+        .bank-icon {
+            font-size: 1.6rem;
+        }
+
+        .bank-name {
+            font-weight: 500;
+            font-size: 0.95rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 8px;
+        }
+
+        .form-control-custom {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 10px rgba(211, 163, 7, 0.25);
+        }
+
+        /* INVOICE SUMMARY */
+        .summary-title {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 8px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .summary-total {
+            border-top: 1px dashed #1a1a4d;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #d3a307;
+        }
+
+        .pay-btn {
+            background: #4caf50;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+        }
+
+        .pay-btn:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.4);
+        }
+
+        /* MOCK BANK PORTAL POPUP OVERLAY */
+        .bank-portal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+
+        .bank-card {
+            background: #ffffff;
+            color: #333;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 440px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+            animation: portalPop 0.4s ease;
+        }
+
+        @keyframes portalPop {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .bank-header {
+            padding: 20px;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: bold;
+            font-size: 1.15rem;
+        }
+
+        .bank-header.sbi {
+            background: linear-gradient(135deg, #00a0e9, #0056b3);
+        }
+
+        .bank-header.hdfc {
+            background: linear-gradient(135deg, #004c8f, #001e40);
+        }
+
+        .bank-header.icici {
+            background: linear-gradient(135deg, #f25c05, #8c2e00);
+        }
+
+        .bank-header.axis {
+            background: linear-gradient(135deg, #97144d, #5a0c2d);
+        }
+
+        .bank-header.kotak {
+            background: linear-gradient(135deg, #e61c24, #9a0c10);
+        }
+
+        .bank-header.generic {
+            background: linear-gradient(135deg, #1d1b4c, #0a0a2a);
+        }
+
+        .bank-content {
+            padding: 25px;
+        }
+
+        .bank-input-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 15px;
+        }
+
+        .bank-input-group label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .bank-input-field {
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            padding: 10px 14px;
+            font-size: 0.95rem;
+            color: #000;
+            width: 100%;
+        }
+
+        .bank-input-field:focus {
+            outline: none;
+            border-color: #0056b3;
+        }
+
+        .bank-btn-primary {
+            border: none;
+            background: #0056b3;
+            color: #fff;
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.3s;
+            margin-top: 10px;
+        }
+
+        .bank-btn-primary:hover {
+            opacity: 0.9;
+        }
+
+        .bank-btn-secondary {
+            border: 1px solid #ccc;
+            background: transparent;
+            color: #666;
+            width: 100%;
+            padding: 11px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.3s;
+            margin-top: 10px;
+            text-align: center;
+        }
+
+        .bank-btn-secondary:hover {
+            background: #f5f5f5;
+        }
+
+
+        /* MOCK TRANSACTING SCREEN (INSIDE MODAL) */
+        .bank-loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .bank-spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0056b3;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .bank-success-tick {
+            width: 70px;
+            height: 70px;
+            background: #4caf50;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            animation: pop 0.4s ease-out;
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            width: 100%;
+        }
+
+        .footer img {
+            height: 30px;
+        }
+
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .footer a:hover {
+            transform: translateY(-5px);
+        }
+
+        .footer a:hover img {
+            transform: scale(1.15);
+        }
+
+        .footer a:hover h3 {
+            color: #d3a307;
+        }
+
+        .footer h3 {
+            margin: 0;
+            font-size: 24px;
+        }
+
+        @media (max-width: 768px) {
+            .checkout-container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">
+                    EASY</p>
+                <p
+                    style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">
+                    Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🏦 Net Banking</h3>
+        </div>
+        <div class="profile">
+            <a href="javascript:history.back()">
+                <img src="{% static 'home (1).png' %}" alt="Back">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Booking</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENT LAYOUT -->
+    <div class="checkout-container">
+
+        <!-- Left: Net Banking Bank Selectors -->
+        <div class="checkout-card">
+            <h4 class="card-title-custom">Select Your Bank</h4>
+
+            <!-- Popular Banks Grid -->
+            <div class="banks-grid">
+                <div class="bank-option" id="bank-sbi" onclick="selectBank('sbi', 'State Bank of India')">
+                    <span class="bank-icon">🔵</span>
+                    <span class="bank-name">State Bank of India</span>
+                </div>
+                <div class="bank-option" id="bank-hdfc" onclick="selectBank('hdfc', 'HDFC Bank')">
+                    <span class="bank-icon">🏢</span>
+                    <span class="bank-name">HDFC Bank</span>
+                </div>
+                <div class="bank-option" id="bank-icici" onclick="selectBank('icici', 'ICICI Bank')">
+                    <span class="bank-icon">🟠</span>
+                    <span class="bank-name">ICICI Bank</span>
+                </div>
+                <div class="bank-option" id="bank-axis" onclick="selectBank('axis', 'Axis Bank')">
+                    <span class="bank-icon">🔴</span>
+                    <span class="bank-name">Axis Bank</span>
+                </div>
+                <div class="bank-option" id="bank-kotak" onclick="selectBank('kotak', 'Kotak Mahindra Bank')">
+                    <span class="bank-icon">👑</span>
+                    <span class="bank-name">Kotak Mahindra Bank</span>
+                </div>
+            </div>
+
+            <!-- Other Banks Dropdown -->
+            <div class="form-group">
+                <label class="form-label-custom">Or Select Other Banks</label>
+                <select class="form-control-custom" id="other-banks-select" onchange="selectOtherBank(this)">
+                    <option value="" disabled selected>-- Choose Bank --</option>
+                    <option value="bob">Bank of Baroda</option>
+                    <option value="pnb">Punjab National Bank</option>
+                    <option value="canara">Canara Bank</option>
+                    <option value="union">Union Bank of India</option>
+                    <option value="idfc">IDFC First Bank</option>
+                    <option value="indusind">IndusInd Bank</option>
+                    <option value="yes">Yes Bank</option>
+                    <option value="federal">Federal Bank</option>
+                </select>
+            </div>
+
+            <button type="button" class="pay-btn" onclick="proceedToPortal()">Proceed to Pay</button>
+        </div>
+
+        <!-- Right: Invoice details -->
+        <div class="checkout-card" style="height:fit-content;">
+            <h4 class="summary-title">Payment Summary</h4>
+            <div class="summary-row">
+                <span style="color:#aaa;">Booking Type:</span>
+                <strong id="summary-type" style="text-transform: capitalize;">Flight</strong>
+            </div>
+            <div class="summary-row">
+                <span style="color:#aaa;">Item details:</span>
+                <strong id="summary-item">Vistara (UK-951)</strong>
+            </div>
+            <div class="summary-row summary-total">
+                <span>Total Amount:</span>
+                <span id="summary-total">₹0</span>
+            </div>
+            <div style="margin-top:20px; font-size:0.8rem; color:#888; display:flex; align-items:center; gap:8px;">
+                <span>🛡️</span>
+                <span>You will be redirected to a secure payment portal.</span>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- MOCK BANK LOGIN MODAL -->
+    <div class="bank-portal-overlay" id="bank-portal-overlay">
+
+        <!-- STEP 1: LOGIN -->
+        <div class="bank-card" id="bank-login-card">
+            <div class="bank-header generic" id="bank-portal-header">
+                <span id="bank-portal-title">Secure Banking Portal</span>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span>🔒 Secure</span>
+                    <span style="cursor:pointer; font-size:1.5rem; line-height:1; font-weight:normal;"
+                        onclick="closeBankPortal()">×</span>
+                </div>
+            </div>
+            <div class="bank-content">
+                <form onsubmit="submitBankLogin(event)" autocomplete="off">
+                    <div class="bank-input-group">
+                        <label>Customer ID / Username</label>
+                        <input type="text" class="bank-input-field" placeholder="Enter User ID" autocomplete="off"
+                            readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+                    <div class="bank-input-group">
+                        <label>IPIN / Login Password</label>
+                        <input type="password" class="bank-input-field" placeholder="Enter Password"
+                            autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+                    </div>
+                    <div style="font-size:0.75rem; color:#888; margin-bottom:15px; display:flex; gap:8px;">
+                        <input type="checkbox" checked required>
+                        <span>I accept the secure banking terms & conditions.</span>
+                    </div>
+                    <button type="submit" class="bank-btn-primary">Login Securely</button>
+                    <button type="button" class="bank-btn-secondary" onclick="closeBankPortal()">Cancel
+                        Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STEP 2: BANK OTP -->
+        <div class="bank-card" id="bank-otp-card" style="display:none;">
+            <div class="bank-header generic" id="bank-portal-header-otp">
+                <span id="bank-portal-title-otp">Secure Banking Verification</span>
+                <div style="display:flex; align-items:center; gap:12px;">
+                    <span>🔒 OTP</span>
+                    <span style="cursor:pointer; font-size:1.5rem; line-height:1; font-weight:normal;"
+                        onclick="closeBankPortal()">×</span>
+                </div>
+            </div>
+            <div class="bank-content">
+                <form onsubmit="submitBankOTP(event)">
+                    <p style="font-size:0.85rem; color:#555; margin-bottom:15px;">A High-Security passcode has been sent
+                        to your registered mobile number ending with *9823. Please enter the passcode to authorize this
+                        transaction.</p>
+                    <div class="bank-input-group">
+                        <label>Enter 6-digit OTP Code</label>
+                        <input type="text" class="bank-input-field" placeholder="Enter OTP" pattern="[0-9]{6}"
+                            maxlength="6" required>
+                    </div>
+                    <button type="submit" class="bank-btn-primary">Verify & Confirm Payment</button>
+                    <button type="button" class="bank-btn-secondary" onclick="closeBankPortal()">Cancel
+                        Transaction</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- STEP 3: TRANSACTION LOADER -->
+        <div class="bank-card" id="bank-loader-card" style="display:none;">
+            <div class="bank-content bank-loader">
+                <div class="bank-spinner" id="bank-portal-spinner"></div>
+                <div class="bank-success-tick" id="bank-portal-success">✔</div>
+                <h4 id="bank-status-text" style="font-size:1.2rem; color:#333; font-weight:bold;">Authorizing
+                    transaction...</h4>
+                <p id="bank-sub-status-text" style="color:#666; font-size:0.85rem; margin-top:5px;">Communicating with
+                    secure ticket servers. Please do not close this window.</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Extract URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const fare = parseInt(urlParams.get('fare')) || 1500;
+        const type = urlParams.get('type') || 'booking';
+        const item = urlParams.get('item') || 'Easy Tickets Service';
+
+        // Update UI Summary Box
+        document.getElementById('summary-type').innerText = type;
+        document.getElementById('summary-item').innerText = item;
+        document.getElementById('summary-total').innerText = '₹' + fare.toLocaleString('en-IN');
+
+        let selectedBankId = '';
+        let selectedBankName = '';
+
+        function selectBank(bankId, bankName) {
+            // Remove previous selections
+            document.querySelectorAll('.bank-option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById('other-banks-select').value = ""; // clear dropdown
+
+            // Select new
+            document.getElementById('bank-' + bankId).classList.add('selected');
+            selectedBankId = bankId;
+            selectedBankName = bankName;
+        }
+
+        function selectOtherBank(selectElement) {
+            // Remove popular bank selections
+            document.querySelectorAll('.bank-option').forEach(opt => opt.classList.remove('selected'));
+
+            selectedBankId = selectElement.value;
+            selectedBankName = selectElement.options[selectElement.selectedIndex].text;
+        }
+
+        function proceedToPortal() {
+            if (!selectedBankId) {
+                alert("Please select a bank to proceed with Net Banking.");
+                return;
+            }
+
+            // Show Bank Portal Modal
+            const overlay = document.getElementById('bank-portal-overlay');
+            const header = document.getElementById('bank-portal-header');
+            const title = document.getElementById('bank-portal-title');
+
+            title.innerText = selectedBankName + ' Secure Bank Portal';
+
+            // Apply custom header bank class for matching logo/brand colors
+            header.className = 'bank-header ' + (['sbi', 'hdfc', 'icici', 'axis', 'kotak'].includes(selectedBankId) ? selectedBankId : 'generic');
+
+            overlay.style.display = 'flex';
+        }
+
+        function submitBankLogin(event) {
+            event.preventDefault();
+
+            // Transition to OTP step
+            document.getElementById('bank-login-card').style.display = 'none';
+            document.getElementById('bank-otp-card').style.display = 'block';
+
+            // Apply same header styling to OTP card
+            const otpHeader = document.getElementById('bank-portal-header-otp');
+            const otpTitle = document.getElementById('bank-portal-title-otp');
+            otpTitle.innerText = selectedBankName + ' OTP Code';
+            otpHeader.className = 'bank-header ' + (['sbi', 'hdfc', 'icici', 'axis', 'kotak'].includes(selectedBankId) ? selectedBankId : 'generic');
+        }
+
+        function submitBankOTP(event) {
+            event.preventDefault();
+
+            // Transition to Loader
+            document.getElementById('bank-otp-card').style.display = 'none';
+            document.getElementById('bank-loader-card').style.display = 'block';
+
+            const spinner = document.getElementById('bank-portal-spinner');
+            const success = document.getElementById('bank-portal-success');
+            const statusText = document.getElementById('bank-status-text');
+            const subStatusText = document.getElementById('bank-sub-status-text');
+
+            // Phase 1: Auth Processing
+            setTimeout(() => {
+                spinner.style.display = 'none';
+                success.style.display = 'flex';
+                statusText.innerText = 'Authorization Confirmed!';
+                statusText.style.color = '#4caf50';
+                subStatusText.innerText = 'Updating merchant tickets list...';
+
+                // Phase 2: Redirect
+                setTimeout(() => {
+                    window.location.href = "{% url 'bookings' %}?success=1";
+                }, 1500);
+
+            }, 2500);
+        }
+
+        function closeBankPortal() {
+            // Hide portal overlay
+            document.getElementById('bank-portal-overlay').style.display = 'none';
+            // Restore forms display states
+            document.getElementById('bank-login-card').style.display = 'block';
+            document.getElementById('bank-otp-card').style.display = 'none';
+            document.getElementById('bank-loader-card').style.display = 'none';
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            const clearInputs = () => {
+                document.querySelectorAll('form input').forEach(input => {
+                    if (input.type !== 'hidden') {
+                        input.value = '';
+                    }
+                });
+            };
+            clearInputs();
+            setTimeout(clearInputs, 50);
+            setTimeout(clearInputs, 150);
+
+            setTimeout(() => {
+                document.querySelectorAll('form input').forEach(input => {
+                    input.removeAttribute('readonly');
+                });
+            }, 200);
+        });
+    </script>
+</body>
+
+</html>

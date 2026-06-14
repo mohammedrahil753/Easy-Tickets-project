@@ -1,0 +1,653 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Train Search Results - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+        html { scroll-behavior: smooth; }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* HERO / SEARCH BAR SUMMARY */
+        .search-summary {
+            background: linear-gradient(135deg, #000010 0%, #000060 50%, #000010 100%);
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid #1a1a4d;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        .search-summary h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: #d3a307;
+            margin-bottom: 5px;
+        }
+        .search-summary p {
+            color: #ccc;
+            font-size: 1rem;
+            margin: 0;
+        }
+
+        /* MAIN CONTENT LAYOUT */
+        .results-container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 25px;
+            animation: fadeInUp 0.8s ease-out 0.3s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* FILTERS SIDEBAR */
+        .filters-sidebar {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 20px;
+            height: fit-content;
+        }
+        .filter-section {
+            margin-bottom: 22px;
+            border-bottom: 1px solid #1a1a4d;
+            padding-bottom: 15px;
+        }
+        .filter-section:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+            margin-bottom: 0;
+        }
+        .filter-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.3rem;
+            color: #d3a307;
+            margin-bottom: 12px;
+        }
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            user-select: none;
+        }
+        .filter-option input[type="checkbox"] {
+            accent-color: #d3a307;
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* RESULTS LIST */
+        .results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .train-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 14px;
+            padding: 20px;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .train-card:hover {
+            border-color: #776a6ace;
+            box-shadow: 0 8px 25px rgba(0,0,140,0.3);
+        }
+        .card-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+        }
+        .train-name-box h4 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.4rem;
+            color: #d3a307;
+            margin: 0;
+        }
+        .train-name-box p {
+            font-size: 0.8rem;
+            color: #aaa;
+            margin: 2px 0 0 0;
+        }
+        .runs-on {
+            font-size: 0.75rem;
+            color: #888;
+        }
+        .runs-on span.active {
+            color: #4caf50;
+            font-weight: bold;
+        }
+
+        .card-body-info {
+            display: grid;
+            grid-template-columns: 2.2fr 3.8fr;
+            gap: 20px;
+            align-items: center;
+        }
+        .time-route {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .time-box {
+            text-align: center;
+            min-width: 70px;
+        }
+        .time-box .time {
+            font-size: 1.25rem;
+            font-weight: bold;
+        }
+        .time-box .station {
+            font-size: 0.75rem;
+            color: #aaa;
+            margin-top: 3px;
+        }
+        .duration-arrow {
+            text-align: center;
+            color: #776a6ace;
+            font-size: 0.75rem;
+            position: relative;
+            min-width: 80px;
+        }
+        .duration-arrow::after {
+            content: "";
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: #776a6ace;
+        }
+        .duration-arrow::before {
+            content: "▶";
+            position: absolute;
+            bottom: -9px;
+            right: -2px;
+            font-size: 8px;
+        }
+
+        /* AVAILABILITY GRID */
+        .avail-grid {
+            display: flex;
+            gap: 12px;
+            overflow-x: auto;
+            padding: 12px 4px;
+            margin: -6px -4px;
+        }
+        .avail-box {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 8px;
+            padding: 10px 14px;
+            min-width: 110px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        .avail-box:hover {
+            border-color: #d3a307;
+            background: #181844;
+            transform: translateY(-4px);
+            box-shadow: 0 6px 15px rgba(211, 163, 7, 0.25);
+        }
+        .avail-box:hover .class-name {
+            color: #fff;
+        }
+        .avail-box.selected {
+            border-color: #d3a307;
+            background: #222260;
+            box-shadow: 0 0 12px rgba(211, 163, 7, 0.5);
+        }
+        .avail-box.selected:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 18px rgba(211, 163, 7, 0.65);
+        }
+        .avail-box .class-name {
+            font-size: 0.85rem;
+            color: #aaa;
+            font-weight: bold;
+        }
+        .avail-box .status-text {
+            font-size: 0.75rem;
+            font-weight: bold;
+            margin: 6px 0;
+        }
+        .status-available { color: #4caf50; }
+        .status-wl { color: #ff9800; }
+        .status-rac { color: #2196f3; }
+        .avail-box .fare-text {
+            font-size: 0.85rem;
+            color: #d3a307;
+            font-weight: bold;
+        }
+
+        /* BOOKING BOX */
+        .booking-confirm-drawer {
+            grid-column: span 2;
+            background: #111130;
+            border-top: 1px solid #1a1a4d;
+            border-radius: 8px;
+            padding: 18px;
+            margin-top: 10px;
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDownPanel 0.4s ease forwards;
+        }
+        @keyframes slideDownPanel {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .confirm-left {
+            text-align: left;
+        }
+        .confirm-left p {
+            margin: 2px 0;
+            font-size: 0.85rem;
+            color: #ccc;
+        }
+        .confirm-left span {
+            color: #d3a307;
+            font-weight: bold;
+        }
+        .confirm-btn {
+            background: navy;
+            color: #fff;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .confirm-btn:hover {
+            background: #0000cd;
+        }
+
+        /* FOOTER (exact copy from home.html) */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            animation: footerFadeIn 0.6s ease-out;
+        }
+        @keyframes footerFadeIn { from { opacity: 0; } to { opacity: 1; } }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 767px) {
+            .results-container { grid-template-columns: 1fr; }
+            .navbar { height: 60px; padding: 0 10px; }
+            .connect h3 { font-size: 20px; }
+            .card-body-info { grid-template-columns: 1fr; gap: 15px; text-align: center; }
+            .time-route { justify-content: center; }
+            .avail-grid { justify-content: center; }
+            .booking-confirm-drawer { grid-column: span 1; flex-direction: column; text-align: center; gap: 15px; }
+            .confirm-left { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🚆 Train Search Results</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'train' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Search</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- SEARCH SUMMARY HERO -->
+    <div class="search-summary">
+        <h2>New Delhi (NDLS) → Mumbai CST (CSTM)</h2>
+        <p>Journey Date: 15 June 2026 &nbsp;·&nbsp; Travel Class: All Classes &nbsp;·&nbsp; General Quota</p>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="results-container">
+        <!-- FILTER SIDEBAR -->
+        <div class="filters-sidebar">
+            <div class="filter-section">
+                <h4 class="filter-title">Train Type</h4>
+                <label class="filter-option"><input type="checkbox" checked> Rajdhani Express</label>
+                <label class="filter-option"><input type="checkbox" checked> Duronto Express</label>
+                <label class="filter-option"><input type="checkbox"> Shatabdi Express</label>
+                <label class="filter-option"><input type="checkbox"> Mail / Express</label>
+            </div>
+            <div class="filter-section">
+                <h4 class="filter-title">Classes</h4>
+                <label class="filter-option"><input type="checkbox" checked> Third AC (3A)</label>
+                <label class="filter-option"><input type="checkbox" checked> Second AC (2A)</label>
+                <label class="filter-option"><input type="checkbox" checked> First AC (1A)</label>
+                <label class="filter-option"><input type="checkbox" checked> Sleeper (SL)</label>
+            </div>
+            <div class="filter-section">
+                <h4 class="filter-title">Departure Timings</h4>
+                <label class="filter-option"><input type="checkbox"> Early Morning (00:00 - 06:00)</label>
+                <label class="filter-option"><input type="checkbox"> Morning (06:00 - 12:00)</label>
+                <label class="filter-option"><input type="checkbox" checked> Afternoon (12:00 - 18:00)</label>
+                <label class="filter-option"><input type="checkbox"> Night (18:00 - 24:00)</label>
+            </div>
+        </div>
+
+        <!-- RESULTS LIST -->
+        <div class="results-list">
+            <!-- TRAIN CARD 1 -->
+            <div class="train-card" id="train-card-1">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>RAJDHANI EXPRESS (12952)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs Daily</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span class="active">M</span> <span class="active">T</span> <span class="active">W</span> <span class="active">T</span> <span class="active">F</span> <span class="active">S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">16:55</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            15h 40m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">08:35</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <!-- Class Availability Selection -->
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(1, '3A', 'AVAILABLE-0042', 1450, this)">
+                            <div class="class-name">3A</div>
+                            <div class="status-text status-available">AVAILABLE-0042</div>
+                            <div class="fare-text">₹1,450</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(1, '2A', 'AVAILABLE-0005', 2210, this)">
+                            <div class="class-name">2A</div>
+                            <div class="status-text status-available">AVAILABLE-0005</div>
+                            <div class="fare-text">₹2,210</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(1, '1A', 'AVAILABLE-0002', 3450, this)">
+                            <div class="class-name">1A</div>
+                            <div class="status-text status-available">AVAILABLE-0002</div>
+                            <div class="fare-text">₹3,450</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(1, 'SL', 'WL 14 / WL 4', 610, this)">
+                            <div class="class-name">SL</div>
+                            <div class="status-text status-wl">WL 14 / WL 4</div>
+                            <div class="fare-text">₹610</div>
+                        </div>
+                    </div>
+
+                    <!-- Confirm Selection Drawer -->
+                    <div class="booking-confirm-drawer" id="confirm-drawer-1">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-1">3A</span></p>
+                            <p>Status: <span id="status-disp-1">AVAILABLE-0042</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-1">₹1,450</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(1)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAIN CARD 2 -->
+            <div class="train-card" id="train-card-2">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>MUMBAI DURONTO (12224)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs: Tue, Sat</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span>M</span> <span class="active">T</span> <span>W</span> <span>T</span> <span>F</span> <span class="active">S</span> <span>S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">13:40</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            16h 25m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">06:05</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(2, '3A', 'AVAILABLE-0012', 1380, this)">
+                            <div class="class-name">3A</div>
+                            <div class="status-text status-available">AVAILABLE-0012</div>
+                            <div class="fare-text">₹1,380</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(2, '2A', 'WL 6 / WL 2', 2080, this)">
+                            <div class="class-name">2A</div>
+                            <div class="status-text status-wl">WL 6 / WL 2</div>
+                            <div class="fare-text">₹2,080</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(2, 'SL', 'AVAILABLE-0064', 580, this)">
+                            <div class="class-name">SL</div>
+                            <div class="status-text status-available">AVAILABLE-0064</div>
+                            <div class="fare-text">₹580</div>
+                        </div>
+                    </div>
+
+                    <div class="booking-confirm-drawer" id="confirm-drawer-2">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-2">3A</span></p>
+                            <p>Status: <span id="status-disp-2">AVAILABLE-0012</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-2">₹1,380</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(2)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAIN CARD 3 -->
+            <div class="train-card" id="train-card-3">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>PASCHIM EXPRESS (12926)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs Daily</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span class="active">M</span> <span class="active">T</span> <span class="active">W</span> <span class="active">T</span> <span class="active">F</span> <span class="active">S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">16:30</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            22h 45m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">15:15</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(3, '3A', 'WL 35 / WL 21', 1100, this)">
+                            <div class="class-name">3A</div>
+                            <div class="status-text status-wl">WL 35 / WL 21</div>
+                            <div class="fare-text">₹1,100</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(3, '2A', 'AVAILABLE-0001', 1850, this)">
+                            <div class="class-name">2A</div>
+                            <div class="status-text status-available">AVAILABLE-0001</div>
+                            <div class="fare-text">₹1,850</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(3, 'SL', 'WL 120 / WL 85', 420, this)">
+                            <div class="class-name">SL</div>
+                            <div class="status-text status-wl" style="color: #f44336;">WL 120 / WL 85</div>
+                            <div class="fare-text">₹420</div>
+                        </div>
+                    </div>
+
+                    <div class="booking-confirm-drawer" id="confirm-drawer-3">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-3">3A</span></p>
+                            <p>Status: <span id="status-disp-3">WL 35 / WL 21</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-3">₹1,100</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(3)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- JS FOR TRAIN INTERACTIONS -->
+    <script>
+        let selectedClasses = { 1: null, 2: null, 3: null };
+
+        function selectClass(trainId, className, status, fare, element) {
+            // Remove previous selections in this train card
+            const trainCard = document.getElementById(`train-card-${trainId}`);
+            const boxes = trainCard.querySelectorAll('.avail-box');
+            boxes.forEach(b => b.classList.remove('selected'));
+
+            // Set this box active
+            element.classList.add('selected');
+
+            // Set values in drawer
+            document.getElementById(`class-disp-${trainId}`).innerText = className;
+            document.getElementById(`status-disp-${trainId}`).innerText = status;
+            
+            // Set correct color for status in summary
+            const statusDisp = document.getElementById(`status-disp-${trainId}`);
+            if (status.includes('AVAILABLE')) {
+                statusDisp.style.color = '#4caf50';
+            } else {
+                statusDisp.style.color = '#ff9800';
+            }
+            
+            document.getElementById(`fare-disp-${trainId}`).innerText = "₹" + fare.toLocaleString('en-IN');
+
+            // Open drawer
+            const drawer = document.getElementById(`confirm-drawer-${trainId}`);
+            drawer.style.display = "flex";
+
+            selectedClasses[trainId] = { className, status, fare };
+        }
+
+        function bookTrainTicket(trainId) {
+            const data = selectedClasses[trainId];
+            if (!data) return;
+            const trainName = document.querySelector(`#train-card-${trainId} .train-name-box h4`).innerText;
+            window.location.href = `/proceedtobooktrain/?train=${encodeURIComponent(trainName)}&class=${encodeURIComponent(data.className)}&status=${encodeURIComponent(data.status)}&fare=${data.fare}`;
+        }
+    </script>
+</body>
+</html>

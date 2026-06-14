@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Register - Easy Tickets</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: radial-gradient(circle at center, #0a0a28 0%, #000005 100%);
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* GLASSMORPHIC CONTAINER */
+        .auth-container {
+            background: rgba(10, 10, 35, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: 100%;
+            max-width: 400px;
+            padding: 40px 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 50px rgba(0, 0, 150, 0.15);
+            animation: cardFadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes cardFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* HEADER */
+        .auth-title {
+            font-size: 2.5rem;
+            font-family: 'Dancing Script', cursive;
+            color: #d3a307;
+            text-align: center;
+            margin-bottom: 25px;
+            text-shadow: 0 2px 10px rgba(211, 163, 7, 0.3);
+        }
+
+        /* ALERT MESSAGES */
+        .alert-box {
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+            text-align: center;
+            animation: slideDown 0.4s ease;
+        }
+
+        .alert-error {
+            background: rgba(231, 76, 60, 0.15);
+            border: 1px solid rgba(231, 76, 60, 0.3);
+            color: #e74c3c;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* INPUT FIELDS */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: #fff;
+            padding: 0 16px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            outline: none;
+            transition: all 0.3s ease;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        input::placeholder {
+            color: rgba(255, 255, 255, 0.35);
+        }
+
+        input:focus {
+            border-color: #d3a307;
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 12px rgba(211, 163, 7, 0.25), inset 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Prevent background color change on autofill */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus, 
+        input:-webkit-autofill:active {
+            -webkit-box-shadow: 0 0 0 1000px #0b0b24 inset !important;
+            -webkit-text-fill-color: #fff !important;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+
+        /* BUTTON */
+        button {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(30, 60, 114, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 10px;
+            margin-bottom: 20px;
+        }
+
+        button:hover {
+            background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(30, 60, 114, 0.6);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* LINKS */
+        p {
+            text-align: center;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        a {
+            text-decoration: none;
+            color: #d3a307;
+            font-weight: 600;
+            transition: color 0.3s ease, text-decoration 0.3s ease;
+            margin-left: 3px;
+        }
+
+        a:hover {
+            color: #fff;
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 480px) {
+            .auth-container {
+                padding: 30px 20px;
+                max-width: 90%;
+            }
+            .auth-title {
+                font-size: 2.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        {% if error %}
+        <div class="alert-box alert-error">{{ error }}</div>
+        {% endif %}
+        
+        <h1 class="auth-title">Admin Register</h1>
+        
+        <form action="{% url 'register' %}" method="POST" autocomplete="off">
+            {% csrf_token %}
+            <div class="form-group">
+                <input type="text" name="name" placeholder="Username" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+            </div>
+            <div class="form-group">
+                <input type="email" name="email" placeholder="Email" autocomplete="off" readonly onfocus="this.removeAttribute('readonly');" required>
+            </div>
+            <div class="form-group">
+                <input type="password" name="password" placeholder="Password" autocomplete="new-password" readonly onfocus="this.removeAttribute('readonly');" required>
+            </div>
+            <button type="submit">Register</button>
+            <p>Already have an account?<a href="{% url 'login' %}">Login</a></p>
+        </form>
+
+        <script>
+            window.addEventListener('DOMContentLoaded', () => {
+                const clearInputs = () => {
+                    document.querySelectorAll('form input').forEach(input => {
+                        if (input.type !== 'hidden') {
+                            input.value = '';
+                        }
+                    });
+                };
+                clearInputs();
+                setTimeout(clearInputs, 50);
+                setTimeout(clearInputs, 150);
+                
+                // Remove readonly attribute after a short delay to defeat autofill
+                setTimeout(() => {
+                    document.querySelectorAll('form input').forEach(input => {
+                        input.removeAttribute('readonly');
+                    });
+                }, 200);
+            });
+        </script>
+    </div>
+</body>
+</html>

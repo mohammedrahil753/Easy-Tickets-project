@@ -1,0 +1,490 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Tickets - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+ 
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            animation: slideDown 0.6s ease-out;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+ 
+        /* HERO */
+        .hero {
+            background: linear-gradient(135deg, #000010 0%, #000080 50%, #000010 100%);
+            padding: 50px 20px 30px;
+            text-align: center;
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .hero h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.2rem;
+            color: #776a6ace;
+            letter-spacing: 2px;
+        }
+        .hero p {
+            color: #ccc; font-size: 1rem; margin-top: 8px;
+            font-family: 'Dancing Script', cursive;
+        }
+ 
+        /* SEARCH FORM */
+        .search-section {
+            padding: 30px 20px;
+            max-width: 960px;
+            margin: 0 auto;
+            animation: fadeInUp 0.8s ease-out 0.4s both;
+        }
+        .trip-toggle {
+            display: flex; gap: 20px; margin-bottom: 20px; justify-content: center;
+        }
+        .trip-toggle label {
+            display: flex; align-items: center; gap: 8px; cursor: pointer;
+            font-family: 'Dancing Script', cursive; font-size: 18px; color: #fff;
+        }
+        .trip-toggle input[type="radio"] { accent-color: #d3a307; width: 18px; height: 18px; }
+        .form-card {
+            background: #0a0a2a;
+            border: 1px solid #223;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(0, 0, 150, 0.3);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+        .form-row.three { grid-template-columns: 1fr 1fr 1fr; }
+        .form-row.four  { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group label {
+            font-family: 'Dancing Script', cursive; font-size: 16px; color: #d3a307;
+        }
+        .form-group input, .form-group select {
+            background: #111130; border: 1px solid #334; border-radius: 8px;
+            color: #fff; padding: 10px 14px; font-size: 15px; outline: none;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #776a6ace; }
+        .form-group select option { background: #111130; }
+ 
+        .passenger-row {
+            display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 16px; margin-bottom: 16px;
+        }
+ 
+        .search-btn {
+            width: 100%; padding: 14px; background: navy; color: #fff; border: none;
+            border-radius: 10px; font-family: 'Dancing Script', cursive; font-size: 22px;
+            cursor: pointer; margin-top: 10px; transition: background 0.3s, transform 0.2s;
+        }
+        .search-btn:hover { background: #0000cd; transform: translateY(-2px); }
+ 
+        /* SECTIONS */
+        .section { padding: 30px 20px; max-width: 1100px; margin: 0 auto; }
+        .section h2 {
+            font-family: 'Dancing Script', cursive; font-size: 2rem; color: #fff;
+            margin-bottom: 20px; border-left: 4px solid #d3a307; padding-left: 12px;
+        }
+ 
+        /* AIRLINES */
+        .airlines-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 14px;
+        }
+        .airline-card {
+            background: #0a0a2a; border: 1px solid #223; border-radius: 12px;
+            padding: 18px; text-align: center;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .airline-card:hover {
+            transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,160,0.4);
+            border-color: #776a6ace;
+        }
+        .airline-card .plane-icon { font-size: 2.2rem; margin-bottom: 8px; }
+        .airline-card h5 { font-family: 'Dancing Script', cursive; font-size: 1rem; color: #fff; }
+        .airline-card .rating { color: #d3a307; font-size: 0.85rem; margin-top: 4px; }
+        .airline-card p { font-size: 0.78rem; color: #888; margin-top: 4px; }
+ 
+        /* POPULAR ROUTES */
+        .routes-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px;
+        }
+        .route-card {
+            background: #0a0a2a; border: 1px solid #223; border-radius: 12px;
+            padding: 18px; cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s, border-color 0.3s;
+        }
+        .route-card:hover {
+            transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,160,0.4);
+            border-color: #776a6ace;
+        }
+        .route-card h4 { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #d3a307; }
+        .route-card .airline { font-size: 0.82rem; color: #aaa; margin-top: 4px; }
+        .route-card .details { display: flex; justify-content: space-between; margin-top: 10px; }
+        .route-card .duration { font-size: 0.82rem; color: #888; }
+        .route-card .price { font-size: 1rem; color: #4caf50; font-weight: bold; }
+ 
+        /* FEATURES */
+        .features-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px;
+        }
+        .feature-card {
+            background: #0a0a2a; border: 1px solid #223; border-radius: 12px;
+            padding: 22px; text-align: center; animation: fadeInUp 0.6s ease-out both;
+        }
+        .feature-card:nth-child(1) { animation-delay: 0.1s; }
+        .feature-card:nth-child(2) { animation-delay: 0.2s; }
+        .feature-card:nth-child(3) { animation-delay: 0.3s; }
+        .feature-card:nth-child(4) { animation-delay: 0.4s; }
+        .feature-card .icon { font-size: 2.2rem; margin-bottom: 10px; }
+        .feature-card h5 { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #d3a307; }
+        .feature-card p { font-size: 0.82rem; color: #aaa; margin-top: 6px; }
+ 
+        /* FOOTER */
+        .footer {
+            display: flex; justify-content: space-around; align-items: center;
+            padding: 10px 20px; background-color: navy; margin-top: 40px;
+        }
+        .footer a {
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            color: #fff; text-decoration: none; transition: transform 0.3s;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer img { height: 30px; }
+        .footer h3 { font-family: 'Dancing Script', cursive; font-size: 24px; margin: 0; }
+ 
+        .divider { border: none; border-top: 1px solid #223; margin: 10px 20px; }
+ 
+        @media (max-width: 767px) {
+            .hero h1 { font-size: 2rem; }
+            .form-row, .form-row.three, .form-row.four, .passenger-row { grid-template-columns: 1fr; }
+            .navbar { height: 60px; }
+            .connect h3 { font-size: 22px; }
+        }
+        html { scroll-behavior: smooth; }
+    </style>
+</head>
+<body>
+ 
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3> Flight Tickets</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+            </a>
+        </div>
+    </div>
+ 
+    <!-- HERO -->
+    <div class="hero">
+        <h1>Book Flight Tickets</h1>
+        <p>Compare 50+ airlines · Lowest fares guaranteed · Instant e-ticket · Free cancellation</p>
+    </div>
+ 
+    <!-- SEARCH SECTION -->
+    <div class="search-section">
+        <div class="trip-toggle">
+            <label><input type="radio" name="triptype" value="oneway" checked> One Way</label>
+            <label><input type="radio" name="triptype" value="roundtrip"> Round Trip</label>
+            <label><input type="radio" name="triptype" value="multicity"> Multi City</label>
+        </div>
+        <form class="form-card" action="{% url 'searchflight' %}" method="get">
+            <div class="form-row" id="mainRoute">
+                <div class="form-group">
+                    <label>✈️ From</label>
+                    <input type="text" id="fromCity" name="from" placeholder="City or airport" list="airportList" required>
+                </div>
+                <div class="form-group">
+                    <label>🛬 To</label>
+                    <input type="text" id="toCity" name="to" placeholder="City or airport" list="airportList" required>
+                </div>
+            </div>
+            <datalist id="airportList">
+                <option value="Mumbai (BOM)"><option value="Delhi (DEL)">
+                <option value="Bangalore (BLR)"><option value="Chennai (MAA)">
+                <option value="Hyderabad (HYD)"><option value="Pune (PNQ)">
+                <option value="Kolkata (CCU)"><option value="Ahmedabad (AMD)">
+                <option value="Goa (GOI)"><option value="Kochi (COK)">
+                <option value="Thiruvananthapuram (TRV)"><option value="Kozhikode (CCJ)">
+                <option value="Dubai (DXB)"><option value="Singapore (SIN)">
+                <option value="London (LHR)"><option value="New York (JFK)">
+            </datalist>
+            <div class="form-row three" id="dateRow">
+                <div class="form-group">
+                    <label>📅 Departure Date</label>
+                    <input type="date" id="departDate" name="depart_date" required>
+                </div>
+                <div class="form-group" id="returnGroup" style="display:none;">
+                    <label>📅 Return Date</label>
+                    <input type="date" id="returnDate" name="return_date">
+                </div>
+                <div class="form-group">
+                    <label>🎒 Cabin Class</label>
+                    <select id="cabinClass" name="cabin_class">
+                        <option value="economy">Economy</option>
+                        <option value="premium_economy">Premium Economy</option>
+                        <option value="business">Business</option>
+                        <option value="first">First Class</option>
+                    </select>
+                </div>
+            </div>
+            <div class="passenger-row">
+                <div class="form-group">
+                    <label>🧑 Adults (12+)</label>
+                    <select id="adults" name="adults">
+                        <option value="1">1</option><option value="2">2</option>
+                        <option value="3">3</option><option value="4">4</option>
+                        <option value="5">5</option><option value="6">6</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>👶 Children (2–11)</label>
+                    <select id="children" name="children">
+                        <option value="0">0</option><option value="1">1</option>
+                        <option value="2">2</option><option value="3">3</option>
+                        <option value="4">4</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🍼 Infants (&lt;2)</label>
+                    <select id="infants" name="infants">
+                        <option value="0">0</option><option value="1">1</option>
+                        <option value="2">2</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>🎫 Fare Type</label>
+                    <select id="fareType" name="fare_type">
+                        <option value="regular">Regular</option>
+                        <option value="student">Student</option>
+                        <option value="senior">Senior Citizen</option>
+                        <option value="armed">Armed Forces</option>
+                        <option value="doctor">Doctor / Nurse</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="search-btn">🔍 Search Flights</button>
+        </form>
+    </div>
+ 
+    <!-- TOP AIRLINES -->
+    <div class="section">
+        <h2>Top Airlines</h2>
+        <div class="airlines-grid">
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>IndiGo</h5>
+                <div class="rating">⭐ 4.5 / 5</div>
+                <p>Budget · Pan India + Intl</p>
+            </div>
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>Air India</h5>
+                <div class="rating">⭐ 4.4 / 5</div>
+                <p>Full Service · Global</p>
+            </div>
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>Vistara</h5>
+                <div class="rating">⭐ 4.7 / 5</div>
+                <p>Premium · Pan India</p>
+            </div>
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>SpiceJet</h5>
+                <div class="rating">⭐ 4.2 / 5</div>
+                <p>Budget · Pan India</p>
+            </div>
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>Emirates</h5>
+                <div class="rating">⭐ 4.9 / 5</div>
+                <p>Luxury · International</p>
+            </div>
+            <div class="airline-card">
+                <div class="plane-icon">✈️</div>
+                <h5>Air Arabia</h5>
+                <div class="rating">⭐ 4.3 / 5</div>
+                <p>Budget · Middle East</p>
+            </div>
+        </div>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- POPULAR ROUTES -->
+    <div class="section">
+        <h2>Popular Flight Routes</h2>
+        <div class="routes-grid">
+            <div class="route-card" onclick="fillRoute('Delhi (DEL)','Mumbai (BOM)')">
+                <h4>Delhi → Mumbai</h4>
+                <div class="airline">✈️ IndiGo, Air India, Vistara</div>
+                <div class="details">
+                    <span class="duration">⏱ 2h 10m</span>
+                    <span class="price">From ₹2,999</span>
+                </div>
+            </div>
+            <div class="route-card" onclick="fillRoute('Bangalore (BLR)','Delhi (DEL)')">
+                <h4>Bangalore → Delhi</h4>
+                <div class="airline">✈️ IndiGo, SpiceJet, Vistara</div>
+                <div class="details">
+                    <span class="duration">⏱ 2h 45m</span>
+                    <span class="price">From ₹3,499</span>
+                </div>
+            </div>
+            <div class="route-card" onclick="fillRoute('Mumbai (BOM)','Goa (GOI)')">
+                <h4>Mumbai → Goa</h4>
+                <div class="airline">✈️ IndiGo, Air India</div>
+                <div class="details">
+                    <span class="duration">⏱ 1h 05m</span>
+                    <span class="price">From ₹1,899</span>
+                </div>
+            </div>
+            <div class="route-card" onclick="fillRoute('Kochi (COK)','Dubai (DXB)')">
+                <h4>Kochi → Dubai</h4>
+                <div class="airline">✈️ Emirates, Air Arabia, IndiGo</div>
+                <div class="details">
+                    <span class="duration">⏱ 4h 05m</span>
+                    <span class="price">From ₹8,499</span>
+                </div>
+            </div>
+            <div class="route-card" onclick="fillRoute('Delhi (DEL)','Singapore (SIN)')">
+                <h4>Delhi → Singapore</h4>
+                <div class="airline">✈️ Singapore Airlines, IndiGo</div>
+                <div class="details">
+                    <span class="duration">⏱ 5h 45m</span>
+                    <span class="price">From ₹14,999</span>
+                </div>
+            </div>
+            <div class="route-card" onclick="fillRoute('Hyderabad (HYD)','Chennai (MAA)')">
+                <h4>Hyderabad → Chennai</h4>
+                <div class="airline">✈️ IndiGo, SpiceJet</div>
+                <div class="details">
+                    <span class="duration">⏱ 1h 25m</span>
+                    <span class="price">From ₹2,299</span>
+                </div>
+            </div>
+        </div>
+    </div>
+ 
+    <hr class="divider">
+ 
+    <!-- FEATURES -->
+    <div class="section">
+        <h2>Why Book Flights with Easy Tickets?</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="icon">💰</div>
+                <h5>Lowest Fares</h5>
+                <p>We compare 50+ airlines to guarantee you the best available price.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🪑</div>
+                <h5>Seat Selection</h5>
+                <p>Choose window, middle or aisle seat at the time of booking.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">⚡</div>
+                <h5>Instant E-Ticket</h5>
+                <p>Receive your boarding pass digitally within seconds of payment.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🔄</div>
+                <h5>Free Cancellation</h5>
+                <p>Cancel up to 24 hrs before departure for a full instant refund.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">🧳</div>
+                <h5>Add Baggage</h5>
+                <p>Conveniently add extra baggage allowance during booking.</p>
+            </div>
+            <div class="feature-card">
+                <div class="icon">📞</div>
+                <h5>24/7 Support</h5>
+                <p>Our travel experts are always ready to assist you round the clock.</p>
+            </div>
+        </div>
+    </div>
+ 
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3>Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3>Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contact">
+                <h3>Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3>Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+</body>
+</html> 

@@ -1,0 +1,221 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Easy Tickets</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background-color: #000;
+            font-family: Arial, sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* CONTENT AREA */
+        .content-container {
+            flex-grow: 1;
+            padding: 50px 20px;
+            background: radial-gradient(circle at center, #000030 0%, #000 80%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .content-card {
+            background: rgba(10, 10, 42, 0.75);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 900px;
+            padding: 40px;
+            box-shadow: 0 10px 30px rgba(0,0,150,0.25);
+            animation: fadeInUp 0.8s ease-out 0.2s both;
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .content-title {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.8rem;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid #1a1a4d;
+            padding-bottom: 15px;
+        }
+
+        .content-body h4 {
+            color: #d3a307;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            margin-top: 25px;
+            margin-bottom: 10px;
+        }
+
+        .content-body p {
+            line-height: 1.6;
+            color: #ddd;
+            margin-bottom: 15px;
+            text-align: justify;
+        }
+
+        .content-body ul {
+            margin-left: 20px;
+            margin-bottom: 20px;
+            color: #ddd;
+        }
+
+        .content-body li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 768px) {
+            .content-card { padding: 25px; }
+            .content-title { font-size: 2.2rem; }
+            .navbar { height: 60px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>ℹ About Us</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Home</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- MAIN BODY CONTROLLER -->
+    <div class="content-container">
+        <div class="content-card">
+            <h2 class="content-title">Who We Are</h2>
+            <div class="content-body">
+                <p>Welcome to <strong>Easy Tickets</strong>, your premier destination for all your travel ticket bookings in India. We are dedicated to providing you the very best booking experience for Bus, Train, and Flight tickets, with a strong focus on convenience, transparency, and top-tier customer service.</p>
+
+                <h4>Our Mission</h4>
+                <p>Our mission is to simplify travel planning and coordination. We believe that booking a ticket should be quick, transparent, and entirely stress-free. By bringing real-time updates and ticket inventories from major airlines, state road transport authorities, private bus operators, and railway systems under a single digital roof, we empower travellers to plan their journeys with absolute confidence.</p>
+
+                <h4>Why We Stand Out</h4>
+                <p>At Easy Tickets, we value honesty above all. That is why we stand by our core promise: <strong>Zero Convenience Fees</strong>. The price you see is the price you pay. No hidden service charges, no last-minute markups.</p>
+                <ul>
+                    <li><strong>Real-time Information:</strong> Get instant updates on seat availability, boarding points, and arrival status.</li>
+                    <li><strong>Flexible Cancellations:</strong> Free cancellation options up to 24 hours before your trip.</li>
+                    <li><strong>Special Inclusions:</strong> Safe seat allocations, ladies' quotas, and group booking facilities.</li>
+                    <li><strong>24/7 Service:</strong> Dedicated helpline and customer assistance available round the clock.</li>
+                </ul>
+
+                <h4>Our Journey</h4>
+                <p>Founded in 2026, Easy Tickets has grown from a visionary idea into one of India’s most trusted travel portals. We continuously optimize our backend networks and integrate advanced security layers to protect your payments and user data. Whether you are daily commuting or planning a long-awaited holiday, Easy Tickets is here to make your journey smoother, cheaper, and faster.</p>
+
+                <p style="text-align: center; color: #d3a307; font-family: 'Dancing Script', cursive; font-size: 1.5rem; margin-top: 30px;">Thank you for choosing Easy Tickets as your trusted travel partner!</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contact">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

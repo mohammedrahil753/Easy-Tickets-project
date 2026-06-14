@@ -1,0 +1,96 @@
+<style>
+    /* TOPBAR CONTAINER */
+    .admin-topbar {
+        height: 70px;
+        background: rgba(10, 10, 32, 0.75);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0 30px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        width: 100%;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+
+    /* BREADCRUMB OR SYSTEM TITLE */
+    .admin-topbar-title {
+        font-size: 1.15rem;
+        font-weight: 600;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .admin-topbar-title span {
+        color: #d3a307;
+    }
+
+    /* RIGHT SIDE CONTROLS */
+    .admin-topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+    }
+
+    /* USER SESSION INDICATOR */
+    .admin-topbar-user {
+        font-size: 0.95rem;
+        color: rgba(255, 255, 255, 0.85);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .admin-topbar-user-name {
+        color: #d3a307;
+        font-weight: 600;
+    }
+
+    /* ACTION BUTTON */
+    .admin-topbar-btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        color: #fff;
+        font-size: 0.85rem;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+    }
+
+    .admin-topbar-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #d3a307;
+        color: #d3a307;
+    }
+</style>
+
+<div class="admin-topbar">
+    <!-- TITLE/PATH -->
+    <div class="admin-topbar-title">
+        <span>⚙️</span> Control Center
+    </div>
+
+    <!-- RIGHT SECTION ACTIONS -->
+    <div class="admin-topbar-actions">
+        <!-- USER STATE -->
+        <div class="admin-topbar-user">
+            Logged in as: <span class="admin-topbar-user-name">{{ user_name }}</span>
+        </div>
+
+        <!-- VISIT SITE BUTTON -->
+        <a href="{% url 'home' %}" class="admin-topbar-btn">
+            <span>🌐</span> Visit Main Site
+        </a>
+    </div>
+</div>

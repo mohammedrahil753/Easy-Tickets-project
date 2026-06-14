@@ -1,0 +1,503 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Booking - Easy Tickets</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        input, select, button { font-family: inherit; }
+        
+        body {
+            background-color: #000;
+            font-family: 'Outfit', sans-serif;
+            color: #fff;
+            animation: pageLoad 0.8s ease-out;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        @keyframes pageLoad { from { opacity: 0; } to { opacity: 1; } }
+
+        /* NAVBAR */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            background-color: navy;
+            height: 80px;
+            width: 100%;
+        }
+        .logo { display: flex; align-items: center; gap: 10px; }
+        .logo img { height: 40px; }
+        .logo-text p { margin: 0; font-size: 18px; }
+        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
+        .profile img { height: 30px; }
+        .profile a {
+            display: flex; flex-direction: column; align-items: center;
+            gap: 4px; color: #fff; text-decoration: none;
+        }
+        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
+        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+
+        /* CONTENT LAYOUT */
+        .checkout-container {
+            max-width: 900px;
+            margin: 40px auto;
+            padding: 0 20px;
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 35px;
+            flex-grow: 1;
+            align-items: start;
+        }
+
+        .checkout-card {
+            background: #0a0a2a;
+            border: 1px solid #1a1a4d;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,50,0.3);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .card-title-custom {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: #d3a307;
+            margin-bottom: 20px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 10px;
+        }
+
+        /* TICKET DETAIL DISPLAY */
+        .ticket-box {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .type-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 50%;
+            background: #0a0a2a;
+            border: 1.5px solid #d3a307;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+        }
+
+        .ticket-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .ticket-info h4 {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .ticket-info p {
+            font-size: 0.85rem;
+            color: #aaa;
+        }
+
+        /* FORM ELEMENTS */
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 20px;
+        }
+
+        .form-label-custom {
+            font-size: 0.9rem;
+            color: #aaa;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-control-custom {
+            background: #111130;
+            border: 1px solid #2a2a5a;
+            color: #fff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+        }
+        .form-control-custom:focus {
+            outline: none;
+            border-color: #d3a307;
+            box-shadow: 0 0 10px rgba(211, 163, 7, 0.25);
+        }
+
+        .cancel-btn {
+            background: #f44336;
+            color: #fff;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.45rem;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .cancel-btn:hover {
+            background: #d32f2f;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(244, 67, 54, 0.4);
+        }
+
+        /* REFUND SUMMARY CARD */
+        .refund-title {
+            color: #ff5252;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #1a1a4d;
+            padding-bottom: 8px;
+        }
+
+        .refund-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+        }
+
+        .refund-total {
+            border-top: 1px dashed #1a1a4d;
+            margin-top: 15px;
+            padding-top: 15px;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #4caf50;
+        }
+
+        /* ANIMATION STATES */
+        .slide-up-out {
+            transform: translateY(-100px);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        /* OVERLAY MOCK PROCESSING */
+        .overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100vw; height: 100vh;
+            background: rgba(0,0,0,0.9);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+        .spinner-custom {
+            width: 65px;
+            height: 65px;
+            border: 5px solid #2a2a5a;
+            border-top: 5px solid #ff5252;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        .success-tick {
+            width: 80px;
+            height: 80px;
+            background: #f44336;
+            color: #fff;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            margin-bottom: 20px;
+            animation: pop 0.4s ease-out;
+        }
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        /* FOOTER */
+        .footer {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            padding: 10px 20px;
+            background-color: navy;
+            color: #fff;
+            margin-top: 50px;
+            width: 100%;
+        }
+        .footer img { height: 30px; }
+        .footer a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .footer a:hover { transform: translateY(-5px); }
+        .footer a:hover img { transform: scale(1.15); }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { margin: 0; font-size: 24px; }
+
+        @media (max-width: 768px) {
+            .checkout-container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <div class="navbar">
+        <div class="logo">
+            <img src="{% static 'destination.png' %}" alt="Logo">
+            <div class="logo-text">
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+            </div>
+        </div>
+        <div class="connect">
+            <h3>🎟️ Cancellation Center</h3>
+        </div>
+        <div class="profile">
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Back">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Dashboard</h3>
+            </a>
+        </div>
+    </div>
+
+    <!-- CONTENT LAYOUT -->
+    <div class="checkout-container">
+        
+        <!-- Left: Ticket Details & Reason Questionnaire -->
+        <div class="checkout-card" id="left-card">
+            <h4 class="card-title-custom">Cancellation Details</h4>
+            
+            <!-- Ticket Overview -->
+            <div class="ticket-box">
+                <div class="type-icon" id="ticket-type-icon">✈️</div>
+                <div class="ticket-info">
+                    <h4 id="ticket-route-title">Delhi to Mumbai</h4>
+                    <p id="ticket-pnr-title">PNR: AI-NDB982</p>
+                    <p id="ticket-departure-title">Departure: 18 June 2026, 08:30 hrs</p>
+                </div>
+            </div>
+
+            <!-- Form input -->
+            <form id="cancel-form" onsubmit="processCancellation(event)">
+                <div class="form-group">
+                    <label class="form-label-custom">Select Reason for Cancellation</label>
+                    <select class="form-control-custom" required>
+                        <option value="" disabled selected>-- Select Reason --</option>
+                        <option value="Change of plans">Change of plans</option>
+                        <option value="Personal emergency">Personal emergency / Illness</option>
+                        <option value="Delay by operator">Delay / Schedule change by operator</option>
+                        <option value="Booked by mistake">Booked by mistake</option>
+                        <option value="Found alternative">Found alternative travel arrangement</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label-custom">Additional Comments (Optional)</label>
+                    <textarea class="form-control-custom" rows="3" placeholder="Please provide any extra details..."></textarea>
+                </div>
+
+                <div style="font-size:0.82rem; color:#ccc; display:flex; gap:10px; align-items:start; line-height:1.4;">
+                    <input type="checkbox" style="margin-top: 3px;" required>
+                    <span>I understand and agree to the cancellation terms, and request that my booking be permanently cancelled.</span>
+                </div>
+
+                <button type="submit" class="cancel-btn">Confirm Cancellation</button>
+            </form>
+        </div>
+
+        <!-- Right: Refund calculation details -->
+        <div class="checkout-card" id="right-card" style="height:fit-content;">
+            <h4 class="refund-title">Estimated Refund</h4>
+            
+            <div class="refund-row">
+                <span style="color:#aaa;">Booking Amount Paid:</span>
+                <strong id="refund-amount-paid" style="color:#fff;">₹0</strong>
+            </div>
+            
+            <div class="refund-row">
+                <span style="color:#aaa;">Convenience Fee (Non-refundable):</span>
+                <strong id="refund-fee" style="color:#ff5252;">-₹300</strong>
+            </div>
+
+            <div class="refund-row">
+                <span style="color:#aaa;">Cancellation Charges:</span>
+                <strong id="refund-charge" style="color:#ff5252;">-₹999</strong>
+            </div>
+
+            <div class="refund-row refund-total">
+                <span>Total Refund Amount:</span>
+                <span id="refund-total-amount">₹0</span>
+            </div>
+
+            <p style="font-size:0.75rem; color:#888; margin-top:20px; line-height:1.5;">
+                🛡️ Refund will be automatically credited to the original payment source (Card / Net Banking / UPI account) within 3 to 5 working days.
+            </p>
+        </div>
+
+    </div>
+
+    <!-- MOCK LOADING OVERLAY -->
+    <div class="overlay" id="cancel-overlay">
+        <div class="spinner-custom" id="cancel-spinner"></div>
+        <div class="success-tick" id="cancel-success">✔</div>
+        <h4 id="status-text" style="font-family:'Dancing Script',cursive; font-size:1.8rem; color:#ff5252;">Initiating cancellation request...</h4>
+        <p id="sub-status-text" style="color:#aaa; font-size:0.9rem;">Please do not refresh or navigate away.</p>
+    </div>
+
+    <!-- FOOTER -->
+    <div class="footer">
+        <div>
+            <a href="{% url 'home' %}">
+                <img src="{% static 'home (1).png' %}" alt="Home">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'bookings' %}">
+                <img src="{% static 'briefcase.png' %}" alt="Bookings">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'contact' %}">
+                <img src="{% static 'smartphone.png' %}" alt="Contacts">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+            </a>
+        </div>
+        <div>
+            <a href="{% url 'reviews' %}">
+                <img src="{% static 'evaluation.png' %}" alt="Reviews">
+                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+            </a>
+        </div>
+    </div>
+
+    <script>
+        // Extract URL Parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const bookingId = urlParams.get('id') || '102';
+        const type = urlParams.get('type') || 'flight';
+        const title = urlParams.get('title') || 'Delhi to Mumbai';
+        const pnr = urlParams.get('pnr') || 'AI-NDB982';
+        const fare = parseInt(urlParams.get('fare')) || 4899;
+        const departure = urlParams.get('departure') || '18 June 2026, 08:30 hrs';
+
+        // Update UI Ticket Box Details
+        document.getElementById('ticket-route-title').innerText = title;
+        document.getElementById('ticket-pnr-title').innerText = (type === 'flight' ? 'PNR: ' : 'Ticket ID: ') + pnr;
+        document.getElementById('ticket-departure-title').innerText = 'Departure: ' + departure;
+
+        // Set Icon based on Booking Type
+        const typeIcon = document.getElementById('ticket-type-icon');
+        if (type === 'bus') {
+            typeIcon.innerText = '🚌';
+        } else if (type === 'train') {
+            typeIcon.innerText = '🚆';
+        } else {
+            typeIcon.innerText = '✈️';
+        }
+
+        // Refund Calculations
+        // Convenience fee is 300 for flights, 50 for train, 40 for bus
+        let convenienceFee = 300;
+        let cancelCharge = 999; // Flight default
+
+        if (type === 'bus') {
+            convenienceFee = 0; // standard fee
+            cancelCharge = 150;
+        } else if (type === 'train') {
+            convenienceFee = 20; // IRCTC charge
+            cancelCharge = 250;
+        }
+
+        const netRefund = Math.max(0, fare - convenienceFee - cancelCharge);
+
+        // Update refund calculation box
+        document.getElementById('refund-amount-paid').innerText = '₹' + fare.toLocaleString('en-IN');
+        document.getElementById('refund-fee').innerText = convenienceFee > 0 ? '-₹' + convenienceFee.toLocaleString('en-IN') : '₹0';
+        document.getElementById('refund-charge').innerText = '-₹' + cancelCharge.toLocaleString('en-IN');
+        document.getElementById('refund-total-amount').innerText = '₹' + netRefund.toLocaleString('en-IN');
+
+        // Form submission / cancellation action
+        function processCancellation(event) {
+            event.preventDefault();
+
+            // Slide out visually
+            document.getElementById('left-card').classList.add('slide-up-out');
+            document.getElementById('right-card').classList.add('slide-up-out');
+
+            const overlay = document.getElementById('cancel-overlay');
+            const spinner = document.getElementById('cancel-spinner');
+            const success = document.getElementById('cancel-success');
+            const statusText = document.getElementById('status-text');
+            const subStatusText = document.getElementById('sub-status-text');
+
+            // Phase 1: Show cancellation processing
+            setTimeout(() => {
+                overlay.style.display = 'flex';
+
+                setTimeout(() => {
+                    statusText.innerText = "Processing refund to source...";
+                    subStatusText.innerText = "Calculating tax reversal rates. Please hold.";
+
+                    setTimeout(() => {
+                        spinner.style.display = 'none';
+                        success.style.display = 'flex';
+                        statusText.innerText = 'Booking Cancelled!';
+                        statusText.style.color = '#ff5252';
+                        subStatusText.innerText = 'Refund initiated. Redirecting to bookings...';
+
+                        // Redirect back to bookings, passing cancelledId parameter so bookings page updates
+                        setTimeout(() => {
+                            window.location.href = "{% url 'bookings' %}?cancelled=" + bookingId;
+                        }, 2000);
+
+                    }, 2200);
+
+                }, 2000);
+
+            }, 500);
+        }
+    </script>
+</body>
+</html>

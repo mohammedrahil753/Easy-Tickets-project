@@ -1,0 +1,181 @@
+{% load static %}
+<style>
+    /* SIDEBAR CONTAINER */
+    .admin-sidebar {
+        width: 260px;
+        min-height: 100vh;
+        background: rgba(10, 10, 32, 0.95);
+        border-right: 1px solid rgba(255, 255, 255, 0.08);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 30px 20px;
+        flex-shrink: 0;
+        box-shadow: 5px 0 25px rgba(0, 0, 0, 0.5);
+    }
+
+    /* LOGO AREA */
+    .admin-sidebar-logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-sidebar-logo img {
+        height: 35px;
+    }
+
+    .admin-sidebar-logo-text {
+        font-family: 'Dancing Script', cursive;
+        line-height: 1;
+    }
+
+    .admin-sidebar-logo-text .easy {
+        font-size: 1.8rem;
+        color: #f10707;
+        font-weight: bold;
+    }
+
+    .admin-sidebar-logo-text .tickets {
+        font-size: 1.1rem;
+        color: #d3a307;
+    }
+
+    /* NAVIGATION LINKS */
+    .admin-sidebar-menu {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        flex-grow: 1;
+    }
+
+    .admin-sidebar-item a {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        padding: 14px 18px;
+        color: rgba(255, 255, 255, 0.7);
+        text-decoration: none;
+        font-size: 0.95rem;
+        font-weight: 500;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .admin-sidebar-item a:hover {
+        color: #fff;
+        background: rgba(255, 255, 255, 0.05);
+        border-color: rgba(255, 255, 255, 0.05);
+    }
+
+    .admin-sidebar-item.active a {
+        background: linear-gradient(135deg, rgba(30, 60, 114, 0.4) 0%, rgba(42, 82, 152, 0.4) 100%);
+        border-color: rgba(42, 82, 152, 0.3);
+        color: #d3a307;
+        box-shadow: 0 4px 15px rgba(30, 60, 114, 0.2);
+    }
+
+    /* SIDEBAR FOOTER (LOGOUT) */
+    .admin-sidebar-footer {
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .admin-sidebar-logout {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        width: 100%;
+        height: 48px;
+        background: linear-gradient(135deg, #c0392b 0%, #e74c3c 100%);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(192, 57, 43, 0.3);
+    }
+
+    .admin-sidebar-logout:hover {
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(192, 57, 43, 0.5);
+    }
+
+    .admin-sidebar-logout:active {
+        transform: translateY(1px);
+    }
+
+    /* MOBILE TOGGLE BEHAVIOR (RESPONSIVENESS) */
+    @media (max-width: 768px) {
+        .admin-sidebar {
+            display: none; /* Can be hidden or toggled on smaller viewports */
+        }
+    }
+</style>
+
+<div class="admin-sidebar">
+    <!-- LOGO -->
+    <div class="admin-sidebar-logo">
+        <img src="{% static 'destination.png' %}" alt="Logo">
+        <div class="admin-sidebar-logo-text">
+            <span class="easy">EASY</span><br>
+            <span class="tickets">Tickets Admin</span>
+        </div>
+    </div>
+
+    <!-- MENU -->
+    <ul class="admin-sidebar-menu">
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'dashboard' %} active{% endif %}">
+            <a href="{% url 'dashboard' %}">
+                <span>📊</span> Dashboard
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_bus_bookings' %} active{% endif %}">
+            <a href="{% url 'admin_bus_bookings' %}">
+                <span>🚌</span> Bus Bookings
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_train_bookings' %} active{% endif %}">
+            <a href="{% url 'admin_train_bookings' %}">
+                <span>🚂</span> Train Bookings
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_flight_bookings' %} active{% endif %}">
+            <a href="{% url 'admin_flight_bookings' %}">
+                <span>✈️</span> Flight Bookings
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'users_list' %} active{% endif %}">
+            <a href="{% url 'users_list' %}">
+                <span>👥</span> Users List
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'user_reviews' %} active{% endif %}">
+            <a href="{% url 'user_reviews' %}">
+                <span>💬</span> User Reviews
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'contact_messages' %} active{% endif %}">
+            <a href="{% url 'contact_messages' %}">
+                <span>📞</span> Contact Messages
+            </a>
+        </li>
+    </ul>
+
+    <!-- FOOTER LOGOUT -->
+    <div class="admin-sidebar-footer">
+        <a href="{% url 'logout' %}" class="admin-sidebar-logout">
+            <span>🚪</span> Logout
+        </a>
+    </div>
+</div>
