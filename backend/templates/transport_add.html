@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+
+{% block title %}Add {{ type_display }} - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .add-container {
+        background: rgba(10, 10, 35, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255,255,255,0.08);
+        width: 100%;
+        max-width: 700px;
+        padding: 44px 40px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 50px rgba(0,0,150,0.15);
+        animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+        align-self: flex-start;
+        margin: 0 auto;
+    }
+    @keyframes fadeUp {
+        from { opacity:0; transform:translateY(22px); }
+        to   { opacity:1; transform:translateY(0); }
+    }
+    .add-header {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 30px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .add-icon  { font-size: 2.2rem; }
+    .add-title {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.9rem;
+        color: #d3a307;
+    }
+
+    .form-group { margin-bottom: 20px; }
+
+    label {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.6px;
+        color: rgba(255,255,255,0.5);
+        margin-bottom: 7px;
+    }
+    .req { color: #e74c3c; margin-left: 2px; }
+
+    .form-control {
+        width: 100%;
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.12);
+        color: #fff;
+        padding: 11px 15px;
+        border-radius: 10px;
+        font-size: 0.95rem;
+        font-family: 'Outfit', sans-serif;
+        outline: none;
+        box-sizing: border-box;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .form-control::placeholder { color: rgba(255,255,255,0.22); }
+    .form-control:focus {
+        border-color: rgba(211,163,7,0.6);
+        box-shadow: 0 0 0 3px rgba(211,163,7,0.1);
+        background: rgba(255,255,255,0.07);
+    }
+    select.form-control {
+        appearance: none;
+        -webkit-appearance: none;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23fff' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: calc(100% - 14px) center;
+        padding-right: 38px;
+        cursor: pointer;
+    }
+    select.form-control option { background: #0a0a28; }
+    textarea.form-control { resize: vertical; min-height: 80px; }
+
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+
+    .btn-submit {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(135deg, #d3a307, #b8860b);
+        color: #000;
+        font-weight: 700;
+        font-size: 1rem;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-family: 'Outfit', sans-serif;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(211,163,7,0.3);
+        margin-top: 10px;
+        letter-spacing: 0.4px;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(211,163,7,0.45);
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: rgba(255,255,255,0.5);
+        font-size: 0.85rem;
+        text-decoration: none;
+        margin-bottom: 20px;
+        transition: color 0.2s;
+    }
+    .back-link:hover { color: #d3a307; }
+
+    .alert { padding:14px 18px; border-radius:10px; margin-bottom:22px; font-size:0.9rem; font-weight:500; }
+    .alert-error   { background:rgba(231,76,60,0.12); border:1px solid rgba(231,76,60,0.3); color:#e74c3c; }
+    .alert-success { background:rgba(46,204,113,0.12); border:1px solid rgba(46,204,113,0.3); color:#2ecc71; }
+
+    @media (max-width: 600px) {
+        .add-container { padding: 26px 18px; }
+        .row-2, .row-3 { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="add-container">
+
+    <a href="{% url list_url %}" class="back-link">← Back to {{ type_display }} List</a>
+
+    <div class="add-header">
+        <span class="add-icon">{{ icon }}</span>
+        <h1 class="add-title">Add New {{ type_display }}</h1>
+    </div>
+
+    {% if error %}
+    <div class="alert alert-error">⚠️ {{ error }}</div>
+    {% endif %}
+    {% if success %}
+    <div class="alert alert-success">✅ {{ success }}</div>
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <div class="form-group">
+            <label>Route <span class="req">*</span></label>
+            <input type="text" name="route" class="form-control"
+                placeholder="e.g. Delhi to Mumbai" required>
+        </div>
+
+        {% if transport_type == 'bus' %}
+        <div class="row-2">
+            <div class="form-group">
+                <label>Bus Number <span class="req">*</span></label>
+                <input type="text" name="bus_number" class="form-control" placeholder="e.g. MH-12-AB-1234" required>
+            </div>
+            <div class="form-group">
+                <label>Operator <span class="req">*</span></label>
+                <input type="text" name="operator" class="form-control" placeholder="e.g. SRS Travels" required>
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>Bus Type</label>
+                <select name="bus_type" class="form-control">
+                    <option value="AC Sleeper">AC Sleeper</option>
+                    <option value="Non-AC Sleeper">Non-AC Sleeper</option>
+                    <option value="AC Seater">AC Seater</option>
+                    <option value="Non-AC Seater">Non-AC Seater</option>
+                    <option value="Volvo AC">Volvo AC</option>
+                    <option value="Luxury">Luxury</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Seats Available</label>
+                <input type="number" name="seats" class="form-control" placeholder="40" min="1" value="40">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Amenities</label>
+            <textarea name="amenities" class="form-control" placeholder="e.g. WiFi, Charging Port, Blanket, Water Bottle"></textarea>
+        </div>
+
+        {% elif transport_type == 'train' %}
+        <div class="row-2">
+            <div class="form-group">
+                <label>Train Number <span class="req">*</span></label>
+                <input type="text" name="train_number" class="form-control" placeholder="e.g. 12301" required>
+            </div>
+            <div class="form-group">
+                <label>Train Name <span class="req">*</span></label>
+                <input type="text" name="train_name" class="form-control" placeholder="e.g. Rajdhani Express" required>
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>Class</label>
+                <select name="class_type" class="form-control">
+                    <option value="1A">1A – First AC</option>
+                    <option value="2A">2A – Second AC</option>
+                    <option value="3A" selected>3A – Third AC</option>
+                    <option value="SL">SL – Sleeper</option>
+                    <option value="CC">CC – Chair Car</option>
+                    <option value="2S">2S – Second Sitting</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Seats Available</label>
+                <input type="number" name="seats" class="form-control" placeholder="100" min="1" value="100">
+            </div>
+        </div>
+
+        {% else %}
+        <div class="row-2">
+            <div class="form-group">
+                <label>Flight Number <span class="req">*</span></label>
+                <input type="text" name="flight_number" class="form-control" placeholder="e.g. 6E-204" required>
+            </div>
+            <div class="form-group">
+                <label>Airline <span class="req">*</span></label>
+                <input type="text" name="airline" class="form-control" placeholder="e.g. IndiGo" required>
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>Class</label>
+                <select name="class_type" class="form-control">
+                    <option value="Economy" selected>Economy</option>
+                    <option value="Premium Economy">Premium Economy</option>
+                    <option value="Business">Business</option>
+                    <option value="First Class">First Class</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Seats Available</label>
+                <input type="number" name="seats" class="form-control" placeholder="180" min="1" value="180">
+            </div>
+        </div>
+        <div class="row-2">
+            <div class="form-group">
+                <label>Check-in Baggage</label>
+                <input type="text" name="check_in" class="form-control" placeholder="e.g. 15 KG" value="15 KG">
+            </div>
+            <div class="form-group">
+                <label>Cabin Baggage</label>
+                <input type="text" name="cabin" class="form-control" placeholder="e.g. 7 KG" value="7 KG">
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="row-2">
+            <div class="form-group">
+                <label>Departure <span class="req">*</span></label>
+                <input type="text" name="departure" class="form-control" placeholder="e.g. 18 Jun 2026, 08:30" required>
+            </div>
+            <div class="form-group">
+                <label>Arrival <span class="req">*</span></label>
+                <input type="text" name="arrival" class="form-control" placeholder="e.g. 18 Jun 2026, 17:00" required>
+            </div>
+        </div>
+
+        <div class="row-2">
+            <div class="form-group">
+                <label>Duration <span class="req">*</span></label>
+                <input type="text" name="duration" class="form-control" placeholder="e.g. 8 hrs 30 min" required>
+            </div>
+            <div class="form-group">
+                <label>Fare (INR ₹) <span class="req">*</span></label>
+                <input type="number" name="fare" class="form-control" placeholder="e.g. 1200" min="0" required>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">{{ icon }} Save {{ type_display }}</button>
+    </form>
+</div>
+{% endblock %}

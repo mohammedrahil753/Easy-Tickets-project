@@ -350,8 +350,8 @@
         </form>
     </div>
 
+    {% if users %}
     <div class="table-responsive">
-        {% if users %}
         <table>
             <thead>
                 <tr>
@@ -406,24 +406,24 @@
                 {% endfor %}
             </tbody>
         </table>
-
-        <!-- PAGINATION INFO -->
-        <div class="pagination-bar">
-            <div>Showing 1 to {{ users|length }} of {{ users|length }} entries</div>
-            <div class="pagination-buttons">
-                <a href="#" class="page-link">&laquo;</a>
-                <a href="#" class="page-link active">1</a>
-                <a href="#" class="page-link">&raquo;</a>
-            </div>
-        </div>
-
-        {% else %}
-        <div class="empty-state">
-            <span class="empty-icon">👥</span>
-            <p>No registered users found matching the criteria.</p>
-        </div>
-        {% endif %}
     </div>
+
+    <!-- PAGINATION INFO -->
+    <div class="pagination-bar">
+        <div>Showing 1 to {{ users|length }} of {{ users|length }} entries</div>
+        <div class="pagination-buttons">
+            <a href="#" class="page-link">&laquo;</a>
+            <a href="#" class="page-link active">1</a>
+            <a href="#" class="page-link">&raquo;</a>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">👥</span>
+        <p>No registered users found matching the criteria.</p>
+    </div>
+    {% endif %}
 </div>
 
 <script>

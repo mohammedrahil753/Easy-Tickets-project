@@ -39,13 +39,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* HERO / SEARCH BAR SUMMARY */
         .search-summary {
@@ -317,6 +339,27 @@
         .footer a:hover h3 { color: #d3a307; }
         .footer h3 { margin: 0; font-size: 24px; }
 
+        .apply-filters-btn {
+            width: 100%;
+            padding: 12px;
+            background: navy;
+            color: #fff;
+            border: 1px solid #1a1a4d;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .apply-filters-btn:hover {
+            background: #0000cd;
+            border-color: #d3a307;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 150, 0.4);
+        }
+
         /* RESPONSIVE DESIGN */
         @media (max-width: 767px) {
             .results-container { grid-template-columns: 1fr; }
@@ -382,10 +425,70 @@
                 <label class="filter-option"><input type="checkbox"> Afternoon (12:00 - 18:00)</label>
                 <label class="filter-option"><input type="checkbox"> Night (18:00 - 06:00)</label>
             </div>
+            
+            <!-- APPLY FILTERS BUTTON -->
+            <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
         </div>
 
         <!-- RESULTS LIST -->
         <div class="results-list">
+
+            <!-- ═══ DB FLIGHTS FROM ADMIN ═══ -->
+            {% for f in db_flights %}
+            <div class="flight-card" id="db-flight-card-{{ f.id }}" style="border-color: rgba(211,163,7,0.25);">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;flex-wrap:wrap;gap:8px;">
+                    <span style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#d3a307;background:rgba(211,163,7,0.12);border:1px solid rgba(211,163,7,0.3);padding:3px 10px;border-radius:20px;">⚡ Live Listing</span>
+                    <span style="font-size:0.78rem;color:#888;">{{ f.seats }} seats left &nbsp;·&nbsp; {{ f.class_type }}</span>
+                </div>
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>{{ f.airline }}</h4>
+                            <p>{{ f.flight_number }} &nbsp;·&nbsp; {{ f.route }}</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">{{ f.departure }}</div>
+                            <div class="airport">Departure</div>
+                        </div>
+                        <div class="duration-arrow">
+                            {{ f.duration }}
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">{{ f.arrival }}</div>
+                            <div class="airport">Arrival</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹{{ f.fare }}</div>
+                            <div class="baggage">Check-in: {{ f.check_in }} &nbsp;·&nbsp; Cabin: {{ f.cabin }}</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('{{ f.airline }}', '{{ f.flight_number }}', {{ f.fare }})">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails('db-{{ f.id }}')">▼ View Flight Details</span>
+                </div>
+                <!-- Details panel -->
+                <div class="details-panel" id="details-panel-db-{{ f.id }}">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> {{ f.cabin }} per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> {{ f.check_in }} per passenger.</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹{{ f.fare }} (Tax inclusive)</p>
+                        <p><strong>Cancellation:</strong> Refundable up to 24 hrs prior to departure (Standard penalty rules apply).</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
             <!-- FLIGHT CARD 1 -->
             <div class="flight-card" id="flight-card-1">
                 <div class="card-main-info">
@@ -398,7 +501,7 @@
                     </div>
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">07:00</div>
+                            <div class="time">07:00 AM</div>
                             <div class="airport">DEL (T3)</div>
                         </div>
                         <div class="duration-arrow">
@@ -406,7 +509,7 @@
                             <div class="stops-text">Non-stop</div>
                         </div>
                         <div class="time-box">
-                            <div class="time">09:10</div>
+                            <div class="time">09:10 AM</div>
                             <div class="airport">BOM (T2)</div>
                         </div>
                     </div>
@@ -449,7 +552,7 @@
                     </div>
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">08:30</div>
+                            <div class="time">08:30 AM</div>
                             <div class="airport">DEL (T3)</div>
                         </div>
                         <div class="duration-arrow">
@@ -457,7 +560,7 @@
                             <div class="stops-text">Non-stop</div>
                         </div>
                         <div class="time-box">
-                            <div class="time">10:45</div>
+                            <div class="time">10:45 AM</div>
                             <div class="airport">BOM (T2)</div>
                         </div>
                     </div>
@@ -499,7 +602,7 @@
                     </div>
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">09:45</div>
+                            <div class="time">09:45 AM</div>
                             <div class="airport">DEL (T3)</div>
                         </div>
                         <div class="duration-arrow">
@@ -507,7 +610,7 @@
                             <div class="stops-text">Non-stop</div>
                         </div>
                         <div class="time-box">
-                            <div class="time">12:05</div>
+                            <div class="time">12:05 PM</div>
                             <div class="airport">BOM (T2)</div>
                         </div>
                     </div>
@@ -533,6 +636,156 @@
                         <p><strong>Base Fare:</strong> ₹3,500</p>
                         <p><strong>Taxes & Fees:</strong> ₹799</p>
                         <p><strong>Cancellation:</strong> Fully refundable up to 48 hours before departure. Free hot meals served.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIGHT CARD 4 -->
+            <div class="flight-card" id="flight-card-4">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>SpiceJet</h4>
+                            <p>SG-8153 &nbsp;·&nbsp; Boeing 737</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">06:15 PM</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 10m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">08:25 PM</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹3,299</div>
+                            <div class="baggage">Check-in: 15 kg &nbsp;·&nbsp; Cabin: 7 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('SpiceJet', 'SG-8153', 3299)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(4)">▼ View Flight Details</span>
+                </div>
+                <div class="details-panel" id="details-panel-4">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 7 kg per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> 15 kg standard allowance.</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹2,650</p>
+                        <p><strong>Taxes & Fees:</strong> ₹649</p>
+                        <p><strong>Cancellation:</strong> Non-refundable on sale fares, standard charge of ₹3,000 for regular bookings.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIGHT CARD 5 -->
+            <div class="flight-card" id="flight-card-5">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>Akasa Air</h4>
+                            <p>QP-1102 &nbsp;·&nbsp; Boeing 737 MAX</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">02:30 PM</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 05m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">04:35 PM</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹3,150</div>
+                            <div class="baggage">Check-in: 15 kg &nbsp;·&nbsp; Cabin: 7 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('Akasa Air', 'QP-1102', 3150)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(5)">▼ View Flight Details</span>
+                </div>
+                <div class="details-panel" id="details-panel-5">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 7 kg per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> 15 kg standard allowance.</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹2,500</p>
+                        <p><strong>Taxes & Fees:</strong> ₹650</p>
+                        <p><strong>Cancellation:</strong> Standard penalty of ₹2,500 applies.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FLIGHT CARD 6 -->
+            <div class="flight-card" id="flight-card-6">
+                <div class="card-main-info">
+                    <div class="airline-info">
+                        <div class="airline-icon">✈️</div>
+                        <div class="airline-details">
+                            <h4>Air India Express</h4>
+                            <p>IX-2144 &nbsp;·&nbsp; Boeing 737</p>
+                        </div>
+                    </div>
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">11:15 AM</div>
+                            <div class="airport">DEL (T3)</div>
+                        </div>
+                        <div class="duration-arrow">
+                            2h 25m
+                            <div class="stops-text">Non-stop</div>
+                        </div>
+                        <div class="time-box">
+                            <div class="time">01:40 PM</div>
+                            <div class="airport">BOM (T2)</div>
+                        </div>
+                    </div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹3,350</div>
+                            <div class="baggage">Check-in: 20 kg &nbsp;·&nbsp; Cabin: 7 kg</div>
+                        </div>
+                        <button class="action-btn" onclick="bookFlight('Air India Express', 'IX-2144', 3350)">Book Flight</button>
+                    </div>
+                </div>
+                <div class="card-details-toggle">
+                    <span class="details-link" onclick="toggleDetails(6)">▼ View Flight Details</span>
+                </div>
+                <div class="details-panel" id="details-panel-6">
+                    <div class="details-col">
+                        <h5>Baggage Rules</h5>
+                        <p><strong>Cabin Baggage:</strong> 7 kg per passenger.</p>
+                        <p><strong>Check-in Baggage:</strong> 20 kg free allowance.</p>
+                    </div>
+                    <div class="details-col">
+                        <h5>Fare Summary & Refund Policy</h5>
+                        <p><strong>Base Fare:</strong> ₹2,700</p>
+                        <p><strong>Taxes & Fees:</strong> ₹650</p>
+                        <p><strong>Cancellation:</strong> Non-refundable within 24 hours. Change fee of ₹2,000 applies.</p>
                     </div>
                 </div>
             </div>
@@ -582,8 +835,168 @@
         }
 
         function bookFlight(airline, number, fare) {
-            window.location.href = `/bookflight/?airline=${encodeURIComponent(airline)}&number=${encodeURIComponent(number)}&fare=${fare}`;
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'Delhi (DEL)';
+            const to = urlParams.get('to') || 'Mumbai (BOM)';
+            const date = urlParams.get('depart_date') || '18 June 2026';
+            window.location.href = `/bookflight/?airline=${encodeURIComponent(airline)}&number=${encodeURIComponent(number)}&fare=${fare}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
         }
+
+        function applyFilters() {
+            const filterContainer = document.querySelector('.filters-sidebar');
+            const selectedAirlines = [];
+            const selectedStops = [];
+            const selectedTimings = [];
+            
+            // Airlines Checkboxes
+            const airlineLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(1) .filter-option');
+            airlineLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedAirlines.push(label.textContent.trim().toLowerCase());
+                }
+            });
+
+            // Stops Checkboxes
+            const stopLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(2) .filter-option');
+            stopLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedStops.push(label.textContent.trim().toLowerCase());
+                }
+            });
+
+            // Departure Timings Checkboxes
+            const timingLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(3) .filter-option');
+            timingLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedTimings.push(label.textContent.trim().toLowerCase());
+                }
+            });
+
+            // Flight Cards
+            const flightCards = document.querySelectorAll('.flight-card');
+            let visibleCount = 0;
+            flightCards.forEach(card => {
+                const airlineName = card.querySelector('.airline-details h4').textContent.toLowerCase();
+                const stopsText = card.querySelector('.duration-arrow .stops-text').textContent.toLowerCase();
+                const timeEl = card.querySelector('.time-box .time');
+                const departureTimeText = timeEl.getAttribute('data-time') || timeEl.textContent;
+                
+                // Parse departure time
+                const [timeStr, ampm] = departureTimeText.split(' ');
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                let hour24 = hours;
+                if (ampm === 'PM' && hours !== 12) hour24 += 12;
+                if (ampm === 'AM' && hours === 12) hour24 = 0;
+                
+                // Determine timing category
+                let timingCategory = '';
+                if (hour24 >= 6 && hour24 < 12) timingCategory = 'morning';
+                else if (hour24 >= 12 && hour24 < 18) timingCategory = 'afternoon';
+                else if (hour24 >= 18 || hour24 < 6) timingCategory = 'night';
+                
+                // Check airline match
+                let airlineMatch = false;
+                if (selectedAirlines.length === 0) {
+                    airlineMatch = true;
+                } else {
+                    if (airlineName.includes('indigo') && selectedAirlines.some(a => a.includes('indigo'))) airlineMatch = true;
+                    if (airlineName.includes('air india express') && selectedAirlines.some(a => a.includes('air india express') || a.includes('air india'))) airlineMatch = true;
+                    else if (airlineName.includes('air india') && selectedAirlines.some(a => a.includes('air india'))) airlineMatch = true;
+                    if (airlineName.includes('vistara') && selectedAirlines.some(a => a.includes('vistara'))) airlineMatch = true;
+                    if (airlineName.includes('spicejet') && selectedAirlines.some(a => a.includes('spicejet'))) airlineMatch = true;
+                    if (airlineName.includes('akasa') && selectedAirlines.some(a => a.includes('akasa') || a.includes('spicejet') || a.includes('indigo'))) airlineMatch = true;
+                }
+                
+                // Check stops match
+                let stopsMatch = false;
+                if (selectedStops.length === 0) {
+                    stopsMatch = true;
+                } else {
+                    if (stopsText.includes('non-stop') && selectedStops.some(s => s.includes('non-stop'))) stopsMatch = true;
+                    if (stopsText.includes('1 stop') && selectedStops.some(s => s.includes('1 stop'))) stopsMatch = true;
+                    if ((stopsText.includes('2 stops') || stopsText.includes('2+ stops')) && selectedStops.some(s => s.includes('2+ stops'))) stopsMatch = true;
+                }
+                
+                // Check timing match
+                let timingMatch = false;
+                if (selectedTimings.length === 0) {
+                    timingMatch = true;
+                } else {
+                    timingMatch = selectedTimings.some(t => t.includes(timingCategory));
+                }
+                
+                // Set card display
+                if (airlineMatch && stopsMatch && timingMatch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update the search summary count text
+            const summaryPara = document.querySelector('.search-summary p');
+            const urlParams = new URLSearchParams(window.location.search);
+            const cabinClass = urlParams.get('cabin_class') || 'Economy';
+            const departDate = urlParams.get('depart_date') || '18 June 2026';
+            let displayDate = departDate;
+            if (departDate.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                const parts = departDate.split('-');
+                const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                displayDate = dt.toLocaleDateString('en-IN', options);
+            }
+            if (summaryPara) {
+                summaryPara.innerHTML = `Departure: ${displayDate} &nbsp;·&nbsp; Cabin Class: ${cabinClass} &nbsp;·&nbsp; ${visibleCount} Flight(s) Found`;
+            }
+        }
+
+        // Parse search params on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            // Clean up and format times for database cards
+            document.querySelectorAll('.time-box .time').forEach(timeDiv => {
+                const text = timeDiv.innerText.trim();
+                if (text.includes(',')) {
+                    const parts = text.split(',');
+                    const datePart = parts[0].trim();
+                    const timePart = parts[1].trim();
+                    timeDiv.setAttribute('data-time', text);
+                    timeDiv.innerHTML = `<span style="display:block; font-size:1.3rem; font-weight:bold;">${timePart}</span><span style="display:block; font-size:0.75rem; color:#aaa; font-weight:normal; margin-top:2px;">${datePart}</span>`;
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'Delhi (DEL)';
+            const to = urlParams.get('to') || 'Mumbai (BOM)';
+            
+            function getAirportCode(airportName) {
+                const match = airportName.match(/\(([^)]+)\)/);
+                if (match) return match[1];
+                return airportName.substring(0, 3).toUpperCase();
+            }
+            
+            const fromCode = getAirportCode(from);
+            const toCode = getAirportCode(to);
+            const fromClean = from.split('(')[0].trim();
+            const toClean = to.split('(')[0].trim();
+
+            // Update Summary Card Route
+            document.querySelector('.search-summary h2').innerText = `${fromClean} → ${toClean}`;
+
+            // Update Stations in Flight Cards
+            document.querySelectorAll('.flight-card').forEach(card => {
+                const airports = card.querySelectorAll('.time-route .airport');
+                if (airports.length >= 2) {
+                    airports[0].innerText = `${fromCode} (T3)`;
+                    airports[1].innerText = `${toCode} (T2)`;
+                }
+            });
+
+            applyFilters();
+        });
     </script>
 </body>
 </html>

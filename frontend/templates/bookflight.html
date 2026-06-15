@@ -40,13 +40,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* CONTENT LAYOUT */
         .checkout-container {
@@ -403,11 +425,11 @@
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Route:</span>
-                <strong>DEL → BOM (T2)</strong>
+                <strong id="summary-route">DEL → BOM (T2)</strong>
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Departure Date:</span>
-                <strong>18 June 2026</strong>
+                <strong id="summary-date">18 June 2026</strong>
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Cabin Class:</span>
@@ -474,27 +496,52 @@
         const airlineParam = urlParams.get('airline') || 'Vistara';
         const numberParam = urlParams.get('number') || 'UK-951';
         const totalFareParam = parseInt(urlParams.get('fare')) || 4899;
-
+        const fromParam = urlParams.get('from') || 'Delhi (DEL)';
+        const toParam = urlParams.get('to') || 'Mumbai (BOM)';
+        const dateParam = urlParams.get('date') || '18 June 2026';
+ 
         // Base & fees
         const convenienceFee = 300;
         const taxAmount = Math.round((totalFareParam - convenienceFee) * 0.15);
         const baseFare = totalFareParam - convenienceFee - taxAmount;
+ 
+        // Clean route display
+        function getAirportCode(airportName) {
+            const match = airportName.match(/\(([^)]+)\)/);
+            if (match) return match[1];
+            return airportName.substring(0, 3).toUpperCase();
+        }
+        const fromClean = getAirportCode(fromParam);
+        const toClean = getAirportCode(toParam);
+        
+        // Format Date
+        let displayDate = dateParam;
+        if (dateParam.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const parts = dateParam.split('-');
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            displayDate = dt.toLocaleDateString('en-IN', options);
+        }
 
         // Update Summary Card
         document.getElementById('summary-airline').innerText = airlineParam;
         document.getElementById('summary-flight').innerText = numberParam;
+        document.getElementById('summary-route').innerText = `${fromClean} → ${toClean} (T2)`;
+        document.getElementById('summary-date').innerText = displayDate;
         document.getElementById('summary-base-fare').innerText = '₹' + baseFare.toLocaleString('en-IN');
         document.getElementById('summary-tax').innerText = '₹' + taxAmount.toLocaleString('en-IN');
         document.getElementById('summary-total-fare').innerText = '₹' + totalFareParam.toLocaleString('en-IN');
-
+ 
         function handlePayment(event) {
             event.preventDefault();
-
+ 
             const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
             const fare = totalFareParam;
             const type = 'flight';
             const item = airlineParam + ' (' + numberParam + ')';
-
+            const route = `${fromParam.split('(')[0].trim()} to ${toParam.split('(')[0].trim()}`;
+            const departure = `${displayDate}, 08:30 AM`;
+ 
             // Create target URL
             let targetUrl = '';
             if (paymentMethod === 'upi') {
@@ -502,7 +549,7 @@
                 const upiUri = `upi://pay?pa=easytickets@upi&pn=Easy%20Tickets&am=${fare}&cu=INR&tn=${encodeURIComponent(item)}`;
                 window.location.href = upiUri;
                 setTimeout(() => {
-                    window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+                    window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}&route=${encodeURIComponent(route)}&departure=${encodeURIComponent(departure)}`;
                 }, 800);
             } else {
                 if (paymentMethod === 'card') {
@@ -510,7 +557,7 @@
                 } else if (paymentMethod === 'netbanking') {
                     targetUrl = "{% url 'netbanking' %}";
                 }
-                window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+                window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}&route=${encodeURIComponent(route)}&departure=${encodeURIComponent(departure)}`;
             }
         }
     </script>

@@ -11,7 +11,7 @@
         -webkit-backdrop-filter: blur(12px);
         border: 1px solid rgba(255, 255, 255, 0.08);
         width: 100%;
-        max-width: 1150px;
+        max-width: 1350px;
         padding: 40px 30px;
         border-radius: 20px;
         box-shadow: 0 15px 35px rgba(0, 0, 0, 0.6), 0 0 50px rgba(0, 0, 150, 0.15);
@@ -23,6 +23,7 @@
             opacity: 0;
             transform: translateY(20px);
         }
+
         to {
             opacity: 1;
             transform: translateY(0);
@@ -76,18 +77,37 @@
         text-transform: uppercase;
         font-size: 0.8rem;
         color: #d3a307;
-        padding: 16px;
+        padding: 12px 10px;
         border-bottom: 2px solid rgba(255, 255, 255, 0.08);
         letter-spacing: 0.5px;
         white-space: nowrap;
     }
 
     td {
-        padding: 16px;
+        padding: 12px 10px;
         border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         color: rgba(255, 255, 255, 0.85);
         vertical-align: middle;
         white-space: nowrap;
+    }
+
+    .td-title {
+        white-space: normal !important;
+        min-width: 130px;
+        max-width: 180px;
+    }
+
+    .td-details {
+        white-space: normal !important;
+        min-width: 180px;
+        max-width: 260px;
+        word-break: break-word;
+    }
+
+    .td-departure {
+        white-space: normal !important;
+        min-width: 140px;
+        max-width: 180px;
     }
 
     tr:hover td {
@@ -115,6 +135,12 @@
         text-transform: uppercase;
     }
 
+    .status-pending {
+        background: rgba(230, 126, 34, 0.15);
+        border: 1px solid rgba(230, 126, 34, 0.3);
+        color: #e67e22;
+    }
+
     .status-confirmed {
         background: rgba(46, 204, 113, 0.15);
         border: 1px solid rgba(46, 204, 113, 0.3);
@@ -137,52 +163,108 @@
     .action-group {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
+        flex-wrap: nowrap;
     }
 
-    .status-form {
-        display: flex;
+    .action-group form {
+        display: inline-block;
+        margin: 0;
+    }
+
+    .status-update-form {
+        display: inline-flex;
         align-items: center;
         gap: 6px;
+        margin: 0;
     }
 
     .status-select {
-        background: #0d0d28;
+        background: rgba(255, 255, 255, 0.05);
         border: 1px solid rgba(255, 255, 255, 0.15);
-        border-radius: 6px;
         color: #fff;
-        font-size: 0.8rem;
-        padding: 5px 8px;
-        outline: none;
+        padding: 6px 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        border-radius: 6px;
         cursor: pointer;
-        transition: border-color 0.3s;
+        transition: all 0.3s ease;
+        outline: none;
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        padding-right: 30px;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23fff' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: calc(100% - 10px) center;
+        min-width: 130px;
+    }
+
+    .status-select option {
+        background: #0a0a28;
+        color: #fff;
+    }
+
+    .status-select.status-pending {
+        border-color: rgba(230, 126, 34, 0.4);
+        color: #e67e22;
+        background-color: rgba(230, 126, 34, 0.08);
+    }
+
+    .status-select.status-confirmed {
+        border-color: rgba(46, 204, 113, 0.4);
+        color: #2ecc71;
+        background-color: rgba(46, 204, 113, 0.08);
+    }
+
+    .status-select.status-completed {
+        border-color: rgba(52, 152, 219, 0.4);
+        color: #3498db;
+        background-color: rgba(52, 152, 219, 0.08);
+    }
+
+    .status-select.status-cancelled {
+        border-color: rgba(231, 76, 60, 0.4);
+        color: #e74c3c;
+        background-color: rgba(231, 76, 60, 0.08);
+    }
+
+    .status-select:hover {
+        border-color: rgba(255, 255, 255, 0.3);
     }
 
     .status-select:focus {
         border-color: #d3a307;
+        box-shadow: 0 0 5px rgba(211, 163, 7, 0.3);
     }
 
-    .status-submit-btn {
-        background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
-        border: none;
-        color: #fff;
+    .btn-update {
+        background: rgba(211, 163, 7, 0.15);
+        border: 1px solid rgba(211, 163, 7, 0.3);
+        color: #d3a307;
         padding: 6px 12px;
         font-size: 0.8rem;
         font-weight: 600;
         border-radius: 6px;
         cursor: pointer;
         transition: all 0.3s ease;
+        min-width: 80px;
+        text-align: center;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    .status-submit-btn:hover {
-        background: linear-gradient(135deg, #2a5298 0%, #1e3c72 100%);
-        transform: translateY(-1px);
+    .btn-update:hover {
+        background: #d3a307;
+        color: #000;
+        box-shadow: 0 4px 10px rgba(211, 163, 7, 0.3);
     }
 
     .btn-delete {
-        background: rgba(192, 57, 43, 0.15);
-        border: 1px solid rgba(192, 57, 43, 0.3);
-        color: #ec7063;
+        background: rgba(231, 76, 60, 0.15);
+        border: 1px solid rgba(231, 76, 60, 0.3);
+        color: #e74c3c;
         padding: 6px 12px;
         font-size: 0.8rem;
         font-weight: 600;
@@ -192,13 +274,55 @@
         text-decoration: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 5px;
+        min-width: 95px;
     }
 
     .btn-delete:hover {
-        background: rgba(192, 57, 43, 0.3);
+        background: #e74c3c;
         color: #fff;
-        box-shadow: 0 4px 10px rgba(192, 57, 43, 0.3);
+        box-shadow: 0 4px 10px rgba(231, 76, 60, 0.3);
+    }
+
+    /* RESPONSIVE CSS */
+    @media (max-width: 768px) {
+        .bookings-container {
+            padding: 20px 15px;
+        }
+
+        .bookings-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        th,
+        td {
+            padding: 12px 10px;
+        }
+
+        .action-group {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .status-update-form {
+            flex-direction: column;
+            align-items: stretch;
+            width: 100%;
+            gap: 8px;
+        }
+
+        .status-select,
+        .btn-update,
+        .btn-delete {
+            width: 100%;
+            text-align: center;
+            display: block;
+        }
     }
 
     /* EMPTY STATE */
@@ -247,47 +371,42 @@
                 <tr>
                     <td style="font-family: monospace; color: rgba(255, 255, 255, 0.5);">#{{ b.id }}</td>
                     <td style="font-weight: 600; color: #fff;">{{ b.traveler }}</td>
-                    <td>{{ b.title }}</td>
+                    <td class="td-title">{{ b.title }}</td>
                     <td>
                         <span class="pnr-code">{{ b.pnr }}</span>
                     </td>
-                    <td>{{ b.departure }}</td>
+                    <td class="td-departure">{{ b.departure }}</td>
                     <td style="font-family: monospace; color: #d3a307; font-weight: 600;">₹{{ b.fare }}</td>
-                    <td>
+                    <td class="td-details">
                         <span style="font-size: 0.85rem; color: rgba(255,255,255,0.6);">{{ b.extra_info }}</span>
                     </td>
                     <td>
-                        {% if b.status == 'Confirmed' %}
-                            <span class="status-badge status-confirmed">Confirmed</span>
-                        {% elif b.status == 'Completed' %}
-                            <span class="status-badge status-completed">Completed</span>
-                        {% elif b.status == 'Cancelled' %}
-                            <span class="status-badge status-cancelled">Cancelled</span>
-                        {% else %}
-                            <span class="status-badge" style="background: rgba(255,255,255,0.1); color: #fff;">{{ b.status }}</span>
-                        {% endif %}
+                        <form action="{% url 'admin_update_booking_status' b.id %}" method="POST" style="margin: 0;">
+                            {% csrf_token %}
+                            <select name="status"
+                                class="status-select {% if b.status == 'Pending' %}status-pending{% elif b.status == 'Confirmed' %}status-confirmed{% elif b.status == 'Completed' %}status-completed{% elif b.status == 'Cancelled' %}status-cancelled{% endif %}"
+                                onchange="this.form.submit()">
+                                <option value="Pending" {% if b.status == 'Pending' %}selected{% endif %}>Pending</option>
+                                <option value="Confirmed" {% if b.status == 'Confirmed' %}selected{% endif %}>Confirmed
+                                </option>
+                                <option value="Completed" {% if b.status == 'Completed' %}selected{% endif %}>Completed
+                                </option>
+                                <option value="Cancelled" {% if b.status == 'Cancelled' %}selected{% endif %}>Cancelled
+                                </option>
+                            </select>
+                        </form>
                     </td>
                     <td>
-                        <div class="action-group">
-                            <!-- Change Status Form -->
-                            <form action="{% url 'admin_update_booking_status' b.id %}" method="POST" class="status-form">
-                                {% csrf_token %}
-                                <select name="status" class="status-select">
-                                    <option value="Confirmed" {% if b.status == 'Confirmed' %}selected{% endif %}>Confirmed</option>
-                                    <option value="Completed" {% if b.status == 'Completed' %}selected{% endif %}>Completed</option>
-                                    <option value="Cancelled" {% if b.status == 'Cancelled' %}selected{% endif %}>Cancelled</option>
-                                </select>
-                                <button type="submit" class="status-submit-btn">Update</button>
-                            </form>
-
-                            <!-- Delete Booking Form -->
-                            <form id="delete-form-{{ b.id }}" action="{% url 'admin_delete_booking' b.id %}" method="POST" style="display: none;">
-                                {% csrf_token %}
-                            </form>
-                            <button class="btn-delete" onclick="if(confirm('Are you sure you want to delete PNR {{ b.pnr }}?')) { document.getElementById('delete-form-{{ b.id }}').submit(); } return false;" title="Delete Booking">
-                                <span>🗑️</span> Delete
-                            </button>
-                        </div>
+                        <!-- Delete Booking Form -->
+                        <form id="delete-form-{{ b.id }}" action="{% url 'admin_delete_booking' b.id %}" method="POST"
+                            style="display: none;">
+                            {% csrf_token %}
+                        </form>
+                        <button class="btn-delete"
+                            onclick="if(confirm('Are you sure you want to delete PNR {{ b.pnr }}?')) { document.getElementById('delete-form-{{ b.id }}').submit(); } return false;"
+                            title="Delete Booking">
+                            <span>🗑️</span> Delete
+                        </button>
                     </td>
                 </tr>
                 {% endfor %}

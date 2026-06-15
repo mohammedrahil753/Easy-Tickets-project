@@ -313,7 +313,7 @@
                 <div class="ticket-info">
                     <h4 id="ticket-route-title">Delhi to Mumbai</h4>
                     <p id="ticket-pnr-title">PNR: AI-NDB982</p>
-                    <p id="ticket-departure-title">Departure: 18 June 2026, 08:30 hrs</p>
+                    <p id="ticket-departure-title">Departure: 18 June 2026, 08:30 AM</p>
                 </div>
             </div>
 
@@ -420,7 +420,7 @@
         const title = urlParams.get('title') || 'Delhi to Mumbai';
         const pnr = urlParams.get('pnr') || 'AI-NDB982';
         const fare = parseInt(urlParams.get('fare')) || 4899;
-        const departure = urlParams.get('departure') || '18 June 2026, 08:30 hrs';
+        const departure = urlParams.get('departure') || '18 June 2026, 08:30 AM';
 
         // Update UI Ticket Box Details
         document.getElementById('ticket-route-title').innerText = title;

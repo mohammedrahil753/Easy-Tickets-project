@@ -38,13 +38,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
  
         /* HERO */
         .hero {
@@ -203,6 +225,48 @@
             .connect h3 { font-size: 22px; }
         }
         html { scroll-behavior: smooth; }
+
+        /* Custom Alert / Toast styling */
+        .custom-alert {
+            position: fixed;
+            top: -100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 42, 0.95);
+            border: 1px solid #d3a307;
+            border-radius: 12px;
+            padding: 16px 24px;
+            color: #fff;
+            font-family: 'Dancing Script', cursive;
+            font-size: 20px;
+            z-index: 9999;
+            box-shadow: 0 8px 32px rgba(211, 163, 7, 0.25);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: top 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            backdrop-filter: blur(10px);
+            min-width: 320px;
+            justify-content: space-between;
+        }
+        .custom-alert.show {
+            top: 30px;
+        }
+        .custom-alert .alert-close {
+            background: none;
+            border: none;
+            color: #d3a307;
+            cursor: pointer;
+            font-size: 22px;
+            font-weight: bold;
+            line-height: 1;
+            padding: 0;
+            margin: 0;
+            transition: color 0.2s;
+        }
+        .custom-alert .alert-close:hover {
+            color: #fff;
+        }
     </style>
 </head>
 <body>
@@ -363,7 +427,7 @@
     </div>
  
     <hr class="divider">
- 
+
     <!-- POPULAR ROUTES -->
     <div class="section">
         <h2>Popular Flight Routes</h2>
@@ -486,5 +550,61 @@
         </div>
     </div>
 
+    <script>
+        function fillRoute(from, to) {
+            const fromInput = document.getElementById('fromCity');
+            const toInput = document.getElementById('toCity');
+            if (fromInput && toInput) {
+                fromInput.value = from;
+                toInput.value = to;
+            }
+        }
+
+        function showCustomAlert(message) {
+            let alertBox = document.getElementById('custom-alert-box');
+            if (!alertBox) {
+                alertBox = document.createElement('div');
+                alertBox.id = 'custom-alert-box';
+                alertBox.className = 'custom-alert';
+                alertBox.innerHTML = `
+                    <span class="alert-message"></span>
+                    <button type="button" class="alert-close" onclick="closeCustomAlert()">&times;</button>
+                `;
+                document.body.appendChild(alertBox);
+            }
+            alertBox.querySelector('.alert-message').innerText = message;
+            alertBox.classList.add('show');
+            
+            if (window.alertTimeout) {
+                clearTimeout(window.alertTimeout);
+            }
+            window.alertTimeout = setTimeout(closeCustomAlert, 4000);
+        }
+
+        function closeCustomAlert() {
+            const alertBox = document.getElementById('custom-alert-box');
+            if (alertBox) {
+                alertBox.classList.remove('show');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.querySelector('.form-card');
+            if (form) {
+                form.addEventListener('submit', (e) => {
+                    const fromInput = form.querySelector('input[name="from"]');
+                    const toInput = form.querySelector('input[name="to"]');
+                    if (fromInput && toInput) {
+                        const fromVal = fromInput.value.trim().toLowerCase();
+                        const toVal = toInput.value.trim().toLowerCase();
+                        if (fromVal && toVal && fromVal === toVal) {
+                            e.preventDefault();
+                            showCustomAlert("⚠️ Origin and Destination airports cannot be the same!");
+                        }
+                    }
+                });
+            }
+        });
+    </script>
 </body>
-</html> 
+</html>

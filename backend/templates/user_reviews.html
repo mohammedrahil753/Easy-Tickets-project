@@ -213,7 +213,7 @@
                 <tr>
                     <td class="timestamp">
                         {{ r.created_at|date:"d M Y" }}<br>
-                        {{ r.created_at|date:"H:i" }} hrs
+                        {{ r.created_at|date:"g:i A" }}
                     </td>
                     <td class="author-name">
                         {{ r.name }}
@@ -245,7 +245,7 @@
                         <form id="delete-form-{{ r.id }}" action="{% url 'delete_review' r.id %}" method="POST" style="display: none;">
                             {% csrf_token %}
                         </form>
-                        <button class="btn-delete" onclick="if(confirm('Are you sure you want to delete this review by {{ r.name }}?')) { document.getElementById('delete-form-{{ r.id }}').submit(); } return false;" title="Delete Review">
+                        <button class="action-btn btn-delete" onclick="if(confirm('Are you sure you want to delete this review by {{ r.name }}?')) { document.getElementById('delete-form-{{ r.id }}').submit(); } return false;" title="Delete Review">
                             <span>🗑️</span> Delete
                         </button>
                     </td>

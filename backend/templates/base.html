@@ -1,13 +1,16 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Admin Panel - Easy Tickets{% endblock %}</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;600&display=swap"
+        rel="stylesheet">
     <style>
         * {
             margin: 0;
@@ -37,13 +40,13 @@
             flex-grow: 1;
             display: flex;
             justify-content: center;
-            align-items: center;
+            align-items: flex-start;
             padding: 40px 20px;
         }
-
     </style>
     {% block extra_css %}{% endblock %}
 </head>
+
 <body>
 
     <!-- INCLUDE REUSABLE SIDEBAR -->
@@ -51,7 +54,7 @@
 
     <!-- WRAPPER FOR HEADER AND MAIN CONTENT -->
     <div class="admin-main-window">
-        
+
         <!-- INCLUDE REUSABLE TOPBAR -->
         {% include 'topbar.html' %}
 
@@ -64,4 +67,5 @@
     </div>
 
 </body>
+
 </html>

@@ -39,13 +39,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* HERO / SEARCH BAR SUMMARY */
         .search-summary {
@@ -342,6 +364,27 @@
         .footer a:hover h3 { color: #d3a307; }
         .footer h3 { margin: 0; font-size: 24px; }
 
+        .apply-filters-btn {
+            width: 100%;
+            padding: 12px;
+            background: navy;
+            color: #fff;
+            border: 1px solid #1a1a4d;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .apply-filters-btn:hover {
+            background: #0000cd;
+            border-color: #d3a307;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 150, 0.4);
+        }
+
         /* RESPONSIVE DESIGN */
         @media (max-width: 767px) {
             .results-container { grid-template-columns: 1fr; }
@@ -408,10 +451,58 @@
                 <label class="filter-option"><input type="checkbox" checked> Afternoon (12:00 - 18:00)</label>
                 <label class="filter-option"><input type="checkbox"> Night (18:00 - 24:00)</label>
             </div>
+            
+            <!-- APPLY FILTERS BUTTON -->
+            <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
         </div>
 
         <!-- RESULTS LIST -->
         <div class="results-list">
+            <!-- ═══ DB TRAINS FROM ADMIN ═══ -->
+            {% for t in db_trains %}
+            <div class="train-card" id="db-train-card-db-{{ t.id }}" style="border-color: rgba(211,163,7,0.25);">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>{{ t.train_name|upper }} ({{ t.train_number }})</h4>
+                        <p>{{ t.route }} &nbsp;·&nbsp; Live Listing</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span class="active">M</span> <span class="active">T</span> <span class="active">W</span> <span class="active">T</span> <span class="active">F</span> <span class="active">S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">{{ t.departure }}</div>
+                            <div class="station">Departure</div>
+                        </div>
+                        <div class="duration-arrow">
+                            {{ t.duration }}
+                        </div>
+                        <div class="time-box">
+                            <div class="time">{{ t.arrival }}</div>
+                            <div class="station">Arrival</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass('db-{{ t.id }}', '{{ t.class_type }}', 'AVAILABLE-{{ t.seats }}', {{ t.fare }}, this)">
+                            <div class="class-name">{{ t.class_type }}</div>
+                            <div class="status-text status-available">AVAILABLE-{{ t.seats }}</div>
+                            <div class="fare-text">₹{{ t.fare }}</div>
+                        </div>
+                    </div>
+
+                    <div class="booking-confirm-drawer" id="confirm-drawer-db-{{ t.id }}">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-db-{{ t.id }}">{{ t.class_type }}</span></p>
+                            <p>Status: <span id="status-disp-db-{{ t.id }}">AVAILABLE-{{ t.seats }}</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-db-{{ t.id }}">₹{{ t.fare }}</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket('db-{{ t.id }}')">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
             <!-- TRAIN CARD 1 -->
             <div class="train-card" id="train-card-1">
                 <div class="card-header-info">
@@ -426,14 +517,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">16:55</div>
+                            <div class="time">04:55 PM</div>
                             <div class="station">NDLS</div>
                         </div>
                         <div class="duration-arrow">
                             15h 40m
                         </div>
                         <div class="time-box">
-                            <div class="time">08:35</div>
+                            <div class="time">08:35 AM</div>
                             <div class="station">CSTM</div>
                         </div>
                     </div>
@@ -486,14 +577,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">13:40</div>
+                            <div class="time">01:40 PM</div>
                             <div class="station">NDLS</div>
                         </div>
                         <div class="duration-arrow">
                             16h 25m
                         </div>
                         <div class="time-box">
-                            <div class="time">06:05</div>
+                            <div class="time">06:05 AM</div>
                             <div class="station">CSTM</div>
                         </div>
                     </div>
@@ -539,14 +630,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">16:30</div>
+                            <div class="time">04:30 PM</div>
                             <div class="station">NDLS</div>
                         </div>
                         <div class="duration-arrow">
                             22h 45m
                         </div>
                         <div class="time-box">
-                            <div class="time">15:15</div>
+                            <div class="time">03:15 PM</div>
                             <div class="station">CSTM</div>
                         </div>
                     </div>
@@ -574,6 +665,147 @@
                             <p>Status: <span id="status-disp-3">WL 35 / WL 21</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-3">₹1,100</span></p>
                         </div>
                         <button class="confirm-btn" onclick="bookTrainTicket(3)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAIN CARD 4 -->
+            <div class="train-card" id="train-card-4">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>SHATABDI EXPRESS (12002)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs Daily</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span class="active">M</span> <span class="active">T</span> <span class="active">W</span> <span class="active">T</span> <span class="active">F</span> <span class="active">S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">06:00 AM</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            14h 40m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">08:40 PM</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(4, 'CC', 'AVAILABLE-0120', 1150, this)">
+                            <div class="class-name">CC</div>
+                            <div class="status-text status-available">AVAILABLE-0120</div>
+                            <div class="fare-text">₹1,150</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(4, 'EC', 'AVAILABLE-0015', 2100, this)">
+                            <div class="class-name">EC</div>
+                            <div class="status-text status-available">AVAILABLE-0015</div>
+                            <div class="fare-text">₹2,100</div>
+                        </div>
+                    </div>
+                    <div class="booking-confirm-drawer" id="confirm-drawer-4">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-4">CC</span></p>
+                            <p>Status: <span id="status-disp-4">AVAILABLE-0120</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-4">₹1,150</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(4)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAIN CARD 5 -->
+            <div class="train-card" id="train-card-5">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>GARIB RATH (12910)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs: Wed, Fri, Sun</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span>M</span> <span>T</span> <span class="active">W</span> <span>T</span> <span class="active">F</span> <span>S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">03:40 PM</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            16h 50m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">08:30 AM</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(5, '3A', 'AVAILABLE-0082', 950, this)">
+                            <div class="class-name">3A</div>
+                            <div class="status-text status-available">AVAILABLE-0082</div>
+                            <div class="fare-text">₹950</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(5, 'CC', 'WL 24 / WL 12', 710, this)">
+                            <div class="class-name">CC</div>
+                            <div class="status-text status-wl">WL 24 / WL 12</div>
+                            <div class="fare-text">₹710</div>
+                        </div>
+                    </div>
+                    <div class="booking-confirm-drawer" id="confirm-drawer-5">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-5">3A</span></p>
+                            <p>Status: <span id="status-disp-5">AVAILABLE-0082</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-5">₹950</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(5)">Proceed to Book</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TRAIN CARD 6 -->
+            <div class="train-card" id="train-card-6">
+                <div class="card-header-info">
+                    <div class="train-name-box">
+                        <h4>TEJAS EXPRESS (82902)</h4>
+                        <p>NDLS to CSTM &nbsp;·&nbsp; Runs Daily except Thu</p>
+                    </div>
+                    <div class="runs-on">
+                        Runs On: <span class="active">M</span> <span class="active">T</span> <span class="active">W</span> <span>T</span> <span class="active">F</span> <span class="active">S</span> <span class="active">S</span>
+                    </div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">09:55 AM</div>
+                            <div class="station">NDLS</div>
+                        </div>
+                        <div class="duration-arrow">
+                            12h 30m
+                        </div>
+                        <div class="time-box">
+                            <div class="time">10:25 PM</div>
+                            <div class="station">CSTM</div>
+                        </div>
+                    </div>
+                    <div class="avail-grid">
+                        <div class="avail-box" onclick="selectClass(6, 'CC', 'AVAILABLE-0048', 1650, this)">
+                            <div class="class-name">CC</div>
+                            <div class="status-text status-available">AVAILABLE-0048</div>
+                            <div class="fare-text">₹1,650</div>
+                        </div>
+                        <div class="avail-box" onclick="selectClass(6, 'EC', 'AVAILABLE-0008', 2900, this)">
+                            <div class="class-name">EC</div>
+                            <div class="status-text status-available">AVAILABLE-0008</div>
+                            <div class="fare-text">₹2,900</div>
+                        </div>
+                    </div>
+                    <div class="booking-confirm-drawer" id="confirm-drawer-6">
+                        <div class="confirm-left">
+                            <p>Selected Class: <span id="class-disp-6">CC</span></p>
+                            <p>Status: <span id="status-disp-6">AVAILABLE-0048</span> &nbsp;·&nbsp; Total Fare: <span id="fare-disp-6">₹1,650</span></p>
+                        </div>
+                        <button class="confirm-btn" onclick="bookTrainTicket(6)">Proceed to Book</button>
                     </div>
                 </div>
             </div>
@@ -610,11 +842,11 @@
 
     <!-- JS FOR TRAIN INTERACTIONS -->
     <script>
-        let selectedClasses = { 1: null, 2: null, 3: null };
+        let selectedClasses = { 1: null, 2: null, 3: null, 4: null, 5: null, 6: null };
 
         function selectClass(trainId, className, status, fare, element) {
             // Remove previous selections in this train card
-            const trainCard = document.getElementById(`train-card-${trainId}`);
+            const trainCard = document.getElementById(`db-train-card-${trainId}`) || document.getElementById(`train-card-${trainId}`);
             const boxes = trainCard.querySelectorAll('.avail-box');
             boxes.forEach(b => b.classList.remove('selected'));
 
@@ -645,9 +877,156 @@
         function bookTrainTicket(trainId) {
             const data = selectedClasses[trainId];
             if (!data) return;
-            const trainName = document.querySelector(`#train-card-${trainId} .train-name-box h4`).innerText;
-            window.location.href = `/proceedtobooktrain/?train=${encodeURIComponent(trainName)}&class=${encodeURIComponent(data.className)}&status=${encodeURIComponent(data.status)}&fare=${data.fare}`;
+            const trainName = (document.querySelector(`#db-train-card-${trainId} .train-name-box h4`) || document.querySelector(`#train-card-${trainId} .train-name-box h4`)).innerText;
+            
+            // Get URL params to pass to checkout page
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'New Delhi (NDLS)';
+            const to = urlParams.get('to') || 'Mumbai CST (CSTM)';
+            const date = urlParams.get('date') || '15 June 2026';
+
+            window.location.href = `/proceedtobooktrain/?train=${encodeURIComponent(trainName)}&class=${encodeURIComponent(data.className)}&status=${encodeURIComponent(data.status)}&fare=${data.fare}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
         }
+
+        function applyFilters() {
+            const filterContainer = document.querySelector('.filters-sidebar');
+            const selectedTypes = [];
+            const selectedTimings = [];
+            
+            // Train Types Checkboxes
+            const typeLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(1) .filter-option');
+            typeLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedTypes.push(label.textContent.trim().toLowerCase());
+                }
+            });
+
+            // Departure Timings Checkboxes
+            const timingLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(3) .filter-option');
+            timingLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedTimings.push(label.textContent.trim().toLowerCase());
+                }
+            });
+
+            // Train Cards
+            const trainCards = document.querySelectorAll('.train-card');
+            let visibleCount = 0;
+            trainCards.forEach(card => {
+                const trainName = card.querySelector('.train-name-box h4').textContent.toLowerCase();
+                const timeEl = card.querySelector('.time-box .time');
+                const departureTimeText = timeEl.getAttribute('data-time') || timeEl.textContent;
+                
+                // Parse departure time
+                const [timeStr, ampm] = departureTimeText.split(' ');
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                let hour24 = hours;
+                if (ampm === 'PM' && hours !== 12) hour24 += 12;
+                if (ampm === 'AM' && hours === 12) hour24 = 0;
+                
+                // Determine timing category
+                let timingCategory = '';
+                if (hour24 >= 0 && hour24 < 6) timingCategory = 'early morning';
+                else if (hour24 >= 6 && hour24 < 12) timingCategory = 'morning';
+                else if (hour24 >= 12 && hour24 < 18) timingCategory = 'afternoon';
+                else if (hour24 >= 18 && hour24 <= 24) timingCategory = 'night';
+                
+                // Check if train name type matches
+                let typeMatch = false;
+                if (selectedTypes.length === 0) {
+                    typeMatch = true;
+                } else {
+                    if (trainName.includes('rajdhani') && selectedTypes.some(t => t.includes('rajdhani'))) typeMatch = true;
+                    if (trainName.includes('duronto') && selectedTypes.some(t => t.includes('duronto'))) typeMatch = true;
+                    if (trainName.includes('shatabdi') && selectedTypes.some(t => t.includes('shatabdi'))) typeMatch = true;
+                    if (trainName.includes('garib rath') && selectedTypes.some(t => t.includes('mail') || t.includes('rajdhani') || t.includes('duronto') || t.includes('shatabdi'))) typeMatch = true;
+                    if (trainName.includes('tejas') && selectedTypes.some(t => t.includes('shatabdi') || t.includes('rajdhani'))) typeMatch = true;
+                    if (trainName.includes('paschim') && selectedTypes.some(t => t.includes('mail'))) typeMatch = true;
+                }
+                
+                // Check timing match
+                let timingMatch = false;
+                if (selectedTimings.length === 0) {
+                    timingMatch = true;
+                } else {
+                    timingMatch = selectedTimings.some(t => t.includes(timingCategory));
+                }
+                
+                // Set card display
+                if (typeMatch && timingMatch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update the search summary count text
+            const summaryPara = document.querySelector('.search-summary p');
+            const urlParams = new URLSearchParams(window.location.search);
+            const travelClass = urlParams.get('class') || 'All Classes';
+            const date = urlParams.get('date') || '15 June 2026';
+            let displayDate = date;
+            if (date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                const parts = date.split('-');
+                const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                displayDate = dt.toLocaleDateString('en-IN', options);
+            }
+            if (summaryPara) {
+                summaryPara.innerHTML = `Journey Date: ${displayDate} &nbsp;·&nbsp; Travel Class: ${travelClass} &nbsp;·&nbsp; ${visibleCount} Train(s) Found`;
+            }
+        }
+
+        // Parse search params on page load
+        document.addEventListener("DOMContentLoaded", function() {
+            // Clean up and format times for database cards
+            document.querySelectorAll('.time-box .time').forEach(timeDiv => {
+                const text = timeDiv.innerText.trim();
+                if (text.includes(',')) {
+                    const parts = text.split(',');
+                    const datePart = parts[0].trim();
+                    const timePart = parts[1].trim();
+                    timeDiv.setAttribute('data-time', text);
+                    timeDiv.innerHTML = `<span style="display:block; font-size:1.3rem; font-weight:bold;">${timePart}</span><span style="display:block; font-size:0.75rem; color:#aaa; font-weight:normal; margin-top:2px;">${datePart}</span>`;
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'New Delhi (NDLS)';
+            const to = urlParams.get('to') || 'Mumbai CST (CSTM)';
+            
+            function getStationCode(stationName) {
+                const match = stationName.match(/\(([^)]+)\)/);
+                if (match) return match[1];
+                return stationName.substring(0, 4).toUpperCase();
+            }
+            
+            const fromCode = getStationCode(from);
+            const toCode = getStationCode(to);
+            const fromClean = from.split('(')[0].trim();
+            const toClean = to.split('(')[0].trim();
+
+            // Update Summary Card Route
+            document.querySelector('.search-summary h2').innerText = `${fromClean} → ${toClean}`;
+
+            // Update Stations in Train Cards
+            document.querySelectorAll('.train-card').forEach(card => {
+                const stations = card.querySelectorAll('.time-route .station');
+                if (stations.length >= 2) {
+                    stations[0].innerText = fromCode;
+                    stations[1].innerText = toCode;
+                }
+                const routeSub = card.querySelector('.train-name-box p');
+                if (routeSub) {
+                    routeSub.innerText = `${fromCode} to ${toCode} · Runs Daily`;
+                }
+            });
+
+            applyFilters();
+        });
     </script>
 </body>
 </html>

@@ -38,13 +38,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* CONTENT AREA */
         .bookings-container {
@@ -147,6 +169,7 @@
             width: fit-content;
             text-align: center;
         }
+        .status-pending { background: rgba(230, 126, 34, 0.15); color: #e67e22; border: 1px solid #e67e22; }
         .status-confirmed { background: rgba(76, 175, 80, 0.15); color: #4caf50; border: 1px solid #4caf50; }
         .status-completed { background: rgba(120, 120, 120, 0.15); color: #ccc; border: 1px solid #777; }
         .status-cancelled { background: rgba(244, 67, 54, 0.15); color: #f44336; border: 1px solid #f44336; }
@@ -305,7 +328,7 @@
         <!-- UPCOMING TRIPS -->
         <div class="tab-panel active" id="panel-upcoming">
             {% for b in bookings %}
-                {% if b.status == 'Confirmed' %}
+                {% if b.status == 'Confirmed' or b.status == 'Pending' %}
                 <div class="booking-card" id="booking-card-{{ b.id }}">
                     <div class="booking-left">
                         <div class="type-icon">
@@ -314,7 +337,11 @@
                         <div class="booking-meta">
                             <h4 class="booking-title">{{ b.title }}</h4>
                             <span class="booking-pnr">{% if b.booking_type == 'flight' or b.booking_type == 'train' %}PNR{% else %}Ticket ID{% endif %}: {{ b.pnr }}</span>
+                            {% if b.status == 'Pending' %}
+                            <span class="status-badge status-pending" id="status-{{ b.id }}">{{ b.status }}</span>
+                            {% else %}
                             <span class="status-badge status-confirmed" id="status-{{ b.id }}">{{ b.status }}</span>
+                            {% endif %}
                         </div>
                     </div>
                     <div class="booking-center">

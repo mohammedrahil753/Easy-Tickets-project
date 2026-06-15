@@ -7,6 +7,7 @@ class Booking(models.Model):
         ('train', 'Train'),
     ]
     STATUS_CHOICES = [
+        ('Pending', 'Pending'),
         ('Confirmed', 'Confirmed'),
         ('Completed', 'Completed'),
         ('Cancelled', 'Cancelled'),

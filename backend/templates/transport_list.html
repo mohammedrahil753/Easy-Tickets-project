@@ -1,0 +1,334 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ type_display_plural }} - Admin Panel{% endblock %}
+
+{% block extra_css %}
+<style>
+    .transport-container {
+        background: rgba(10, 10, 35, 0.65);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        width: 100%;
+        max-width: 1100px;
+        padding: 40px 30px;
+        border-radius: 20px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.6), 0 0 50px rgba(0,0,150,0.15);
+        animation: fadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+        align-self: flex-start;
+        margin: 0 auto;
+    }
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .transport-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid rgba(255,255,255,0.08);
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+    .transport-title {
+        font-family: 'Dancing Script', cursive;
+        font-size: 2rem;
+        color: #d3a307;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+    .btn-add {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #d3a307, #b8860b);
+        color: #000;
+        font-weight: 700;
+        font-size: 0.9rem;
+        padding: 10px 22px;
+        border-radius: 10px;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 15px rgba(211,163,7,0.3);
+    }
+    .btn-add:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(211,163,7,0.5);
+        color: #000;
+    }
+    .count-badge {
+        font-size: 0.85rem;
+        color: rgba(255,255,255,0.5);
+        background: rgba(255,255,255,0.05);
+        padding: 5px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(255,255,255,0.1);
+        font-family: 'Outfit', sans-serif;
+    }
+
+    /* CARD LIST */
+    .items-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+    .item-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.07);
+        border-radius: 14px;
+        padding: 22px 24px;
+        transition: border-color 0.3s, box-shadow 0.3s;
+    }
+    .item-card:hover {
+        border-color: rgba(211,163,7,0.25);
+        box-shadow: 0 6px 25px rgba(0,0,120,0.25);
+    }
+
+    /* CARD TOP: route + badge + delete button */
+    .card-top {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 18px;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .card-route {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    .card-number {
+        font-size: 0.75rem;
+        font-family: monospace;
+        color: rgba(255,255,255,0.3);
+        background: rgba(255,255,255,0.05);
+        border: 1px solid rgba(255,255,255,0.08);
+        padding: 3px 9px;
+        border-radius: 6px;
+        flex-shrink: 0;
+    }
+    .card-route h3 {
+        font-family: 'Dancing Script', cursive;
+        font-size: 1.4rem;
+        color: #fff;
+        margin: 0;
+    }
+    .badge {
+        display: inline-block;
+        padding: 4px 12px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        border-radius: 6px;
+        background: rgba(211,163,7,0.12);
+        border: 1px solid rgba(211,163,7,0.35);
+        color: #d3a307;
+        letter-spacing: 0.5px;
+        flex-shrink: 0;
+    }
+    .btn-delete {
+        background: rgba(231,76,60,0.12);
+        border: 1px solid rgba(231,76,60,0.3);
+        color: #e74c3c;
+        padding: 7px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+    .btn-delete:hover { background: #e74c3c; color: #fff; box-shadow: 0 4px 12px rgba(231,76,60,0.3); }
+
+    .btn-edit {
+        background: rgba(52, 152, 219, 0.12);
+        border: 1px solid rgba(52, 152, 219, 0.3);
+        color: #3498db;
+        padding: 7px 16px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+        text-decoration: none;
+    }
+    .btn-edit:hover { background: #3498db; color: #fff; box-shadow: 0 4px 12px rgba(52, 152, 219, 0.3); }
+
+    /* DETAILS PILL GRID */
+    .card-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        gap: 12px;
+    }
+    .detail-item {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.06);
+        border-radius: 10px;
+        padding: 11px 14px;
+    }
+    .detail-label {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        color: rgba(255,255,255,0.35);
+        margin-bottom: 5px;
+    }
+    .detail-value {
+        font-size: 0.9rem;
+        color: rgba(255,255,255,0.9);
+        font-weight: 500;
+        word-break: break-word;
+    }
+    .fare-value  { color: #d3a307; font-family: monospace; font-weight: 700; font-size: 1rem; }
+    .seats-value { color: #2ecc71; font-weight: 700; }
+
+    /* EMPTY STATE */
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: rgba(255,255,255,0.4);
+    }
+    .empty-icon { font-size: 3.5rem; display: block; margin-bottom: 14px; }
+
+    @media (max-width: 600px) {
+        .transport-container { padding: 24px 16px; }
+        .card-details { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="transport-container">
+    <div class="transport-header">
+        <h1 class="transport-title">
+            <span>{{ icon }}</span> {{ type_display_plural }}
+            <span class="count-badge">{{ items|length }} record(s)</span>
+        </h1>
+        <a href="{% url add_url %}" class="btn-add">➕ Add New {{ type_display }}</a>
+    </div>
+
+    {% if items %}
+    <div class="items-grid">
+        {% for item in items %}
+        <div class="item-card">
+
+            <!-- TOP: row number + route + identifier badge + delete -->
+            <div class="card-top">
+                <div class="card-route">
+                    <span class="card-number">{{ forloop.counter }}</span>
+                    <h3>{{ item.route }}</h3>
+                    {% if transport_type == 'bus' %}
+                        <span class="badge">{{ item.bus_number }}</span>
+                    {% elif transport_type == 'train' %}
+                        <span class="badge">{{ item.train_number }}</span>
+                    {% else %}
+                        <span class="badge">{{ item.flight_number }}</span>
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 8px; align-items: center;">
+                    <a href="{% url edit_url item.id %}" class="btn-edit">✏️ Edit</a>
+                    <form method="POST" action="{% url delete_url item.id %}" style="margin:0;" onsubmit="return confirm('Delete this {{ type_display|lower }}?')">
+                        {% csrf_token %}
+                        <button type="submit" class="btn-delete">🗑️ Delete</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- DETAIL TILES -->
+            <div class="card-details">
+
+                {% if transport_type == 'bus' %}
+                <div class="detail-item">
+                    <div class="detail-label">Operator</div>
+                    <div class="detail-value">{{ item.operator }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Bus Type</div>
+                    <div class="detail-value">{{ item.bus_type }}</div>
+                </div>
+
+                {% elif transport_type == 'train' %}
+                <div class="detail-item">
+                    <div class="detail-label">Train Name</div>
+                    <div class="detail-value">{{ item.train_name }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Class</div>
+                    <div class="detail-value">{{ item.class_type }}</div>
+                </div>
+
+                {% else %}
+                <div class="detail-item">
+                    <div class="detail-label">Airline</div>
+                    <div class="detail-value">{{ item.airline }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Class</div>
+                    <div class="detail-value">{{ item.class_type }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Check-in</div>
+                    <div class="detail-value">{{ item.check_in }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Cabin</div>
+                    <div class="detail-value">{{ item.cabin }}</div>
+                </div>
+                {% endif %}
+
+                <div class="detail-item">
+                    <div class="detail-label">🕐 Departure</div>
+                    <div class="detail-value">{{ item.departure }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">🏁 Arrival</div>
+                    <div class="detail-value">{{ item.arrival }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">⏱ Duration</div>
+                    <div class="detail-value">{{ item.duration }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">Fare (₹)</div>
+                    <div class="detail-value fare-value">₹{{ item.fare }}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="detail-label">💺 Seats</div>
+                    <div class="detail-value seats-value">{{ item.seats }} available</div>
+                </div>
+
+                {% if transport_type == 'bus' and item.amenities %}
+                <div class="detail-item" style="grid-column: 1 / -1;">
+                    <div class="detail-label">✨ Amenities</div>
+                    <div class="detail-value" style="color:rgba(255,255,255,0.6);font-size:0.85rem;">{{ item.amenities }}</div>
+                </div>
+                {% endif %}
+
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <span class="empty-icon">{{ icon }}</span>
+        <p>No {{ type_display_plural|lower }} found. <a href="{% url add_url %}" style="color:#d3a307;">Add your first one →</a></p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

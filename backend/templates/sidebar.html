@@ -80,6 +80,18 @@
         box-shadow: 0 4px 15px rgba(30, 60, 114, 0.2);
     }
 
+    .admin-sidebar-section-header {
+        font-size: 0.75rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        color: #d3a307;
+        margin-top: 18px;
+        margin-bottom: 4px;
+        padding-left: 18px;
+        letter-spacing: 1px;
+        opacity: 0.65;
+    }
+
     /* SIDEBAR FOOTER (LOGOUT) */
     .admin-sidebar-footer {
         padding-top: 20px;
@@ -118,7 +130,8 @@
     /* MOBILE TOGGLE BEHAVIOR (RESPONSIVENESS) */
     @media (max-width: 768px) {
         .admin-sidebar {
-            display: none; /* Can be hidden or toggled on smaller viewports */
+            display: none;
+            /* Can be hidden or toggled on smaller viewports */
         }
     }
 </style>
@@ -140,21 +153,59 @@
                 <span>📊</span> Dashboard
             </a>
         </li>
+
+        <li class="admin-sidebar-section-header">Buses</li>
         <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_bus_bookings' %} active{% endif %}">
             <a href="{% url 'admin_bus_bookings' %}">
                 <span>🚌</span> Bus Bookings
             </a>
         </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_buses' %} active{% endif %}">
+            <a href="{% url 'admin_buses' %}">
+                <span>📋</span> Manage Buses
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_add_bus' %} active{% endif %}">
+            <a href="{% url 'admin_add_bus' %}">
+                <span>➕</span> Add New Bus
+            </a>
+        </li>
+
+        <li class="admin-sidebar-section-header">Trains</li>
         <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_train_bookings' %} active{% endif %}">
             <a href="{% url 'admin_train_bookings' %}">
                 <span>🚂</span> Train Bookings
             </a>
         </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_trains' %} active{% endif %}">
+            <a href="{% url 'admin_trains' %}">
+                <span>📋</span> Manage Trains
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_add_train' %} active{% endif %}">
+            <a href="{% url 'admin_add_train' %}">
+                <span>➕</span> Add New Train
+            </a>
+        </li>
+
+        <li class="admin-sidebar-section-header">Flights</li>
         <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_flight_bookings' %} active{% endif %}">
             <a href="{% url 'admin_flight_bookings' %}">
                 <span>✈️</span> Flight Bookings
             </a>
         </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_flights' %} active{% endif %}">
+            <a href="{% url 'admin_flights' %}">
+                <span>📋</span> Manage Flights
+            </a>
+        </li>
+        <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'admin_add_flight' %} active{% endif %}">
+            <a href="{% url 'admin_add_flight' %}">
+                <span>➕</span> Add New Flight
+            </a>
+        </li>
+
+        <li class="admin-sidebar-section-header">Management</li>
         <li class="admin-sidebar-item{% if request.resolver_match.url_name == 'users_list' %} active{% endif %}">
             <a href="{% url 'users_list' %}">
                 <span>👥</span> Users List

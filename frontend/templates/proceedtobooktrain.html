@@ -40,13 +40,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* CONTENT LAYOUT */
         .checkout-container {
@@ -433,11 +455,11 @@
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Route:</span>
-                <strong>NDLS → CSTM</strong>
+                <strong id="summary-route">NDLS → CSTM</strong>
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Journey Date:</span>
-                <strong>15 June 2026</strong>
+                <strong id="summary-date">15 June 2026</strong>
             </div>
             <div class="summary-row">
                 <span style="color:#aaa;">Selected Class:</span>
@@ -509,20 +531,43 @@
         const classParam = urlParams.get('class') || '3A';
         const statusParam = urlParams.get('status') || 'AVAILABLE-0042';
         const totalFareParam = parseInt(urlParams.get('fare')) || 1450;
-
+        const fromParam = urlParams.get('from') || 'New Delhi (NDLS)';
+        const toParam = urlParams.get('to') || 'Mumbai CST (CSTM)';
+        const dateParam = urlParams.get('date') || '15 June 2026';
+ 
         // Base & fees
         const serviceCharge = 20;
         const baseFare = totalFareParam - serviceCharge;
+ 
+        // Clean route display
+        function getStationCode(stationName) {
+            const match = stationName.match(/\(([^)]+)\)/);
+            if (match) return match[1];
+            return stationName.substring(0, 4).toUpperCase();
+        }
+        const fromClean = getStationCode(fromParam);
+        const toClean = getStationCode(toParam);
+        
+        // Format Date
+        let displayDate = dateParam;
+        if (dateParam.match(/^\d{4}-\d{2}-\d{2}$/)) {
+            const parts = dateParam.split('-');
+            const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            displayDate = dt.toLocaleDateString('en-IN', options);
+        }
 
         // Update Summary Card
         document.getElementById('summary-train').innerText = trainParam;
         document.getElementById('summary-class').innerText = classParam;
         document.getElementById('summary-status').innerText = statusParam;
+        document.getElementById('summary-route').innerText = `${fromClean} → ${toClean}`;
+        document.getElementById('summary-date').innerText = displayDate;
         document.getElementById('summary-base-fare').innerText = '₹' + baseFare.toLocaleString('en-IN');
         document.getElementById('summary-total-fare').innerText = '₹' + (totalFareParam).toLocaleString('en-IN');
-
+ 
         let isIRCTCVerified = false;
-
+ 
         function verifyIRCTC() {
             const input = document.getElementById('irctc-id-input').value.trim();
             const statusDiv = document.getElementById('verification-status');
@@ -533,31 +578,33 @@
                 statusDiv.innerText = "Please enter a valid User ID.";
                 return;
             }
-
+ 
             statusDiv.style.display = "block";
             statusDiv.style.color = "#d3a307";
             statusDiv.innerText = "Verifying with IRCTC servers...";
-
+ 
             setTimeout(() => {
                 isIRCTCVerified = true;
                 statusDiv.style.color = "#4caf50";
                 statusDiv.innerText = "✔ IRCTC User ID verified successfully!";
             }, 1500);
         }
-
+ 
         function handlePayment(event) {
             event.preventDefault();
-
+ 
             if (!isIRCTCVerified) {
                 alert("Please verify your IRCTC User ID before proceeding!");
                 return;
             }
-
+ 
             const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
             const fare = totalFareParam;
             const type = 'train';
             const item = trainParam + ' (' + classParam + ')';
-
+            const route = `${fromParam.split('(')[0].trim()} to ${toParam.split('(')[0].trim()}`;
+            const departure = `${displayDate}, 04:55 PM`;
+ 
             // Create target URL
             let targetUrl = '';
             if (paymentMethod === 'upi') {
@@ -565,7 +612,7 @@
                 const upiUri = `upi://pay?pa=easytickets@upi&pn=Easy%20Tickets&am=${fare}&cu=INR&tn=${encodeURIComponent(item)}`;
                 window.location.href = upiUri;
                 setTimeout(() => {
-                    window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+                    window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}&route=${encodeURIComponent(route)}&departure=${encodeURIComponent(departure)}`;
                 }, 800);
             } else {
                 if (paymentMethod === 'card') {
@@ -573,7 +620,7 @@
                 } else if (paymentMethod === 'netbanking') {
                     targetUrl = "{% url 'netbanking' %}";
                 }
-                window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}`;
+                window.location.href = targetUrl + `?fare=${fare}&type=${type}&item=${encodeURIComponent(item)}&route=${encodeURIComponent(route)}&departure=${encodeURIComponent(departure)}`;
             }
         }
     </script>

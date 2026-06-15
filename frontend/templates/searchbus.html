@@ -39,13 +39,35 @@
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
         .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 30px; margin: 0; }
-        .profile img { height: 30px; }
-        .profile a {
-            display: flex; flex-direction: column; align-items: center;
-            gap: 4px; color: #fff; text-decoration: none;
+        .profile img {
+            height: 30px;
+            transition: transform 0.3s ease;
         }
-        .profile h3 { margin: 0; font-size: 18px; font-family: 'Dancing Script', cursive; }
-        .profile a:hover { color: #776a6ace; transition: color 0.3s ease; transform: translate(2px, -3px); }
+        .profile a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            color: #fff;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        .profile h3 {
+            margin: 0;
+            font-size: 18px;
+            font-family: 'Dancing Script', cursive;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .profile a:hover {
+            transform: translateY(-3px);
+        }
+        .profile a:hover img {
+            transform: scale(1.1);
+        }
+        .profile a:hover h3 {
+            color: #d3a307;
+        }
 
         /* HERO / SEARCH BAR SUMMARY */
         .search-summary {
@@ -376,6 +398,27 @@
         .footer a:hover h3 { color: #d3a307; }
         .footer h3 { margin: 0; font-size: 24px; }
 
+        .apply-filters-btn {
+            width: 100%;
+            padding: 12px;
+            background: navy;
+            color: #fff;
+            border: 1px solid #1a1a4d;
+            border-radius: 8px;
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.25rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        .apply-filters-btn:hover {
+            background: #0000cd;
+            border-color: #d3a307;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 150, 0.4);
+        }
+
         /* RESPONSIVE DESIGN */
         @media (max-width: 767px) {
             .results-container { grid-template-columns: 1fr; }
@@ -440,10 +483,92 @@
                 <label class="filter-option"><input type="checkbox" checked> SRS Travels</label>
                 <label class="filter-option"><input type="checkbox"> KSRTC Express</label>
             </div>
+            
+            <!-- APPLY FILTERS BUTTON -->
+            <button class="apply-filters-btn" onclick="applyFilters()">Apply Filters</button>
         </div>
 
         <!-- RESULTS LIST -->
         <div class="results-list">
+            <!-- ═══ DB BUSES FROM ADMIN ═══ -->
+            {% for b in db_buses %}
+            <div class="bus-card" id="db-bus-card-db-{{ b.id }}" style="border-color: rgba(211,163,7,0.25);">
+                <div class="card-header-info">
+                    <div class="operator-details">
+                        <h4>{{ b.operator }}</h4>
+                        <p>{{ b.bus_type }} &nbsp;·&nbsp; {{ b.bus_number }} &nbsp;·&nbsp; Live Listing</p>
+                    </div>
+                    <div class="bus-rating">★ 4.8</div>
+                </div>
+                <div class="card-body-info">
+                    <div class="time-route">
+                        <div class="time-box">
+                            <div class="time">{{ b.departure }}</div>
+                            <div class="station">Departure</div>
+                        </div>
+                        <div class="duration-arrow">
+                            {{ b.duration }}
+                        </div>
+                        <div class="time-box">
+                            <div class="time">{{ b.arrival }}</div>
+                            <div class="station">Arrival</div>
+                        </div>
+                    </div>
+                    <div class="seat-info">{{ b.seats }} Seats Available</div>
+                    <div class="price-booking">
+                        <div class="price-box">
+                            <div class="fare">₹{{ b.fare }}</div>
+                            <div class="label">excluding taxes</div>
+                        </div>
+                        <button class="action-btn" onclick="toggleSeats('db-{{ b.id }}', this)">Select Seats</button>
+                    </div>
+                </div>
+
+                <!-- SEAT LAYOUT PANEL -->
+                <div class="seat-selection-panel" id="seats-panel-db-{{ b.id }}">
+                    <div class="legend-row">
+                        <div class="legend-item"><div class="legend-color" style="background:#2a2a5a;"></div>Available</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#333;"></div>Occupied</div>
+                        <div class="legend-item"><div class="legend-color" style="background:#d3a307;"></div>Selected</div>
+                    </div>
+                    <div class="seat-layout-grid">
+                        <div class="seat occupied">U1</div>
+                        <div class="seat occupied">U2</div>
+                        <div class="seat walkway"></div>
+                        <div class="seat">U3</div>
+                        <div class="seat">U4</div>
+
+                        <div class="seat">U5</div>
+                        <div class="seat">U6</div>
+                        <div class="seat walkway"></div>
+                        <div class="seat">U7</div>
+                        <div class="seat">U8</div>
+
+                        <div class="seat walkway" style="grid-column: 1 / -1; height: 10px;"></div>
+
+                        <div class="seat occupied">L1</div>
+                        <div class="seat">L2</div>
+                        <div class="seat walkway"></div>
+                        <div class="seat">L3</div>
+                        <div class="seat occupied">L4</div>
+
+                        <div class="seat">L5</div>
+                        <div class="seat">L6</div>
+                        <div class="seat walkway"></div>
+                        <div class="seat">L7</div>
+                        <div class="seat">L8</div>
+                    </div>
+
+                    <!-- Summary Row -->
+                    <div class="summary-row" style="margin-top: 15px; padding-top: 10px; border-top: 1px dashed #1a1a4d; display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <div>Selected Seat(s): <span class="summary-accent" id="selected-num-db-{{ b.id }}" style="color:#d3a307; font-weight:bold;">None</span></div>
+                        <div>Total Price: <span class="summary-accent" id="selected-price-db-{{ b.id }}" style="color:#d3a307; font-weight:bold;">₹0</span></div>
+                    </div>
+                    <button class="confirm-btn" onclick="confirmBooking('db-{{ b.id }}')" style="width: 100%; margin-top: 12px; padding: 10px; background: #d3a307; color: #000; border: none; border-radius: 6px; font-weight: 700; cursor: pointer; transition: background 0.2s;">Confirm Booking</button>
+                </div>
+            </div>
+            {% endfor %}
+
             <!-- CARD 1 -->
             <div class="bus-card" id="bus-card-1">
                 <div class="card-header-info">
@@ -456,14 +581,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">21:00</div>
+                            <div class="time">09:00 PM</div>
                             <div class="station">Mumbai</div>
                         </div>
                         <div class="duration-arrow">
                             6h 30m
                         </div>
                         <div class="time-box">
-                            <div class="time">03:30</div>
+                            <div class="time">03:30 AM</div>
                             <div class="station">Pune</div>
                         </div>
                     </div>
@@ -530,14 +655,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">22:30</div>
+                            <div class="time">10:30 PM</div>
                             <div class="station">Mumbai</div>
                         </div>
                         <div class="duration-arrow">
                             6h 00m
                         </div>
                         <div class="time-box">
-                            <div class="time">04:30</div>
+                            <div class="time">04:30 AM</div>
                             <div class="station">Pune</div>
                         </div>
                     </div>
@@ -602,14 +727,14 @@
                 <div class="card-body-info">
                     <div class="time-route">
                         <div class="time-box">
-                            <div class="time">20:00</div>
+                            <div class="time">08:00 PM</div>
                             <div class="station">Mumbai</div>
                         </div>
                         <div class="duration-arrow">
                             7h 00m
                         </div>
                         <div class="time-box">
-                            <div class="time">03:00</div>
+                            <div class="time">03:00 AM</div>
                             <div class="station">Pune</div>
                         </div>
                     </div>
@@ -707,30 +832,39 @@
                 if (btn) btn.innerText = "Hide Seats";
             }
         }
-
+ 
         const fares = { 1: 650, 2: 750, 3: 450 };
-
+ 
         function selectSeat(element, cardId) {
             if (element.classList.contains('occupied') || element.classList.contains('walkway')) return;
             element.classList.toggle('selected');
-
+ 
             const panel = document.getElementById(`seats-panel-${cardId}`);
             const selectedSeats = panel.querySelectorAll('.seat.selected');
             const seatList = [];
             selectedSeats.forEach(s => seatList.push(s.innerText));
-
+ 
             const summaryNum = document.getElementById(`selected-num-${cardId}`);
             const summaryPrice = document.getElementById(`selected-price-${cardId}`);
+ 
+            let fare = fares[cardId];
+            if (!fare) {
+                const card = document.getElementById(`db-bus-card-${cardId}`) || document.getElementById(`bus-card-${cardId}`);
+                if (card) {
+                    const fareText = card.querySelector('.price-box .fare').innerText;
+                    fare = parseInt(fareText.replace(/[^\d]/g, '')) || 0;
+                }
+            }
 
             if (seatList.length > 0) {
                 summaryNum.innerText = seatList.join(', ');
-                summaryPrice.innerText = "₹" + (seatList.length * fares[cardId]);
+                summaryPrice.innerText = "₹" + (seatList.length * (fare || 0));
             } else {
                 summaryNum.innerText = "None";
                 summaryPrice.innerText = "₹0";
             }
         }
-
+ 
         function confirmBooking(cardId) {
             const panel = document.getElementById(`seats-panel-${cardId}`);
             const selectedSeats = panel.querySelectorAll('.seat.selected');
@@ -739,13 +873,171 @@
                 return;
             }
             const seats = Array.from(selectedSeats).map(s => s.innerText).join(', ');
-            const operator = document.querySelector(`#bus-card-${cardId} .operator-details h4`).innerText;
-            const totalFare = selectedSeats.length * fares[cardId];
-            window.location.href = `/proceedtobookbus/?operator=${encodeURIComponent(operator)}&seats=${encodeURIComponent(seats)}&fare=${totalFare}`;
+            
+            const card = document.getElementById(`db-bus-card-${cardId}`) || document.getElementById(`bus-card-${cardId}`);
+            const operator = card.querySelector('.operator-details h4').innerText;
+            
+            let fare = fares[cardId];
+            if (!fare) {
+                const fareText = card.querySelector('.price-box .fare').innerText;
+                fare = parseInt(fareText.replace(/[^\d]/g, '')) || 0;
+            }
+            const totalFare = selectedSeats.length * fare;
+            
+            // Get URL params to pass to checkout page
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'Mumbai';
+            const to = urlParams.get('to') || 'Pune';
+            const date = urlParams.get('date') || '12 June 2026';
+ 
+            window.location.href = `/proceedtobookbus/?operator=${encodeURIComponent(operator)}&seats=${encodeURIComponent(seats)}&fare=${totalFare}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}&date=${encodeURIComponent(date)}`;
+        }
+ 
+        function applyFilters() {
+            const filterContainer = document.querySelector('.filters-sidebar');
+            const selectedTypes = [];
+            const selectedTimings = [];
+            const selectedOperators = [];
+            
+            // Bus Types Checkboxes
+            const typeLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(1) .filter-option');
+            typeLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedTypes.push(label.textContent.trim().toLowerCase());
+                }
+            });
+ 
+            // Departure Timings Checkboxes
+            const timingLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(2) .filter-option');
+            timingLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedTimings.push(label.textContent.trim().toLowerCase());
+                }
+            });
+ 
+            // Operators Checkboxes
+            const operatorLabels = filterContainer.querySelectorAll('.filter-section:nth-of-type(3) .filter-option');
+            operatorLabels.forEach(label => {
+                const input = label.querySelector('input');
+                if (input && input.checked) {
+                    selectedOperators.push(label.textContent.trim().toLowerCase());
+                }
+            });
+ 
+            // Bus Cards
+            const busCards = document.querySelectorAll('.bus-card');
+            let visibleCount = 0;
+            busCards.forEach(card => {
+                const operatorName = card.querySelector('.operator-details h4').textContent.toLowerCase();
+                const typeText = card.querySelector('.operator-details p').textContent.toLowerCase();
+                const timeEl = card.querySelector('.time-box .time');
+                const departureTimeText = timeEl.getAttribute('data-time') || timeEl.textContent;
+                
+                // Parse departure time
+                const [timeStr, ampm] = departureTimeText.split(' ');
+                const [hours, minutes] = timeStr.split(':').map(Number);
+                let hour24 = hours;
+                if (ampm === 'PM' && hours !== 12) hour24 += 12;
+                if (ampm === 'AM' && hours === 12) hour24 = 0;
+                
+                // Determine timing category
+                let timingCategory = '';
+                if (hour24 >= 6 && hour24 < 12) timingCategory = 'morning';
+                else if (hour24 >= 12 && hour24 < 18) timingCategory = 'afternoon';
+                else if (hour24 >= 18 || hour24 < 6) timingCategory = 'night';
+                
+                // Check operator match
+                let operatorMatch = false;
+                if (selectedOperators.length === 0) {
+                    operatorMatch = true;
+                } else {
+                    if (operatorName.includes('orange') && selectedOperators.some(o => o.includes('orange'))) operatorMatch = true;
+                    if (operatorName.includes('vrl') && selectedOperators.some(o => o.includes('vrl'))) operatorMatch = true;
+                    if (operatorName.includes('srs') && selectedOperators.some(o => o.includes('srs'))) operatorMatch = true;
+                    if (operatorName.includes('ksrtc') && selectedOperators.some(o => o.includes('ksrtc'))) operatorMatch = true;
+                }
+                
+                // Check bus type match
+                let typeMatch = false;
+                if (selectedTypes.length === 0) {
+                    typeMatch = true;
+                } else {
+                    if (typeText.includes('ac sleeper') && selectedTypes.some(t => t.includes('ac sleeper'))) typeMatch = true;
+                    if (typeText.includes('non-ac sleeper') && selectedTypes.some(t => t.includes('non-ac sleeper'))) typeMatch = true;
+                    if (typeText.includes('ac seater') && selectedTypes.some(t => t.includes('ac seater'))) typeMatch = true;
+                    if (typeText.includes('volvo') && selectedTypes.some(t => t.includes('volvo'))) typeMatch = true;
+                }
+                
+                // Check timing match
+                let timingMatch = false;
+                if (selectedTimings.length === 0) {
+                    timingMatch = true;
+                } else {
+                    timingMatch = selectedTimings.some(t => t.includes(timingCategory));
+                }
+                
+                // Set card display
+                if (operatorMatch && typeMatch && timingMatch) {
+                    card.style.display = 'block';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update the search summary count text
+            const summaryPara = document.querySelector('.search-summary p');
+            const urlParams = new URLSearchParams(window.location.search);
+            const passengers = urlParams.get('passengers') || '1 Passenger';
+            const date = urlParams.get('date') || '12 June 2026';
+            let displayDate = date;
+            if (date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+                const parts = date.split('-');
+                const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+                const options = { day: 'numeric', month: 'long', year: 'numeric' };
+                displayDate = dt.toLocaleDateString('en-IN', options);
+            }
+            if (summaryPara) {
+                summaryPara.innerHTML = `Journey Date: ${displayDate} &nbsp;·&nbsp; Passengers: ${passengers} &nbsp;·&nbsp; ${visibleCount} Bus(es) Found`;
+            }
         }
 
-        // Attach dynamic event listeners to all seats
+        // Parse search params on page load
         document.addEventListener("DOMContentLoaded", function() {
+            // Clean up and format times for database cards
+            document.querySelectorAll('.time-box .time').forEach(timeDiv => {
+                const text = timeDiv.innerText.trim();
+                if (text.includes(',')) {
+                    const parts = text.split(',');
+                    const datePart = parts[0].trim();
+                    const timePart = parts[1].trim();
+                    timeDiv.setAttribute('data-time', text);
+                    timeDiv.innerHTML = `<span style="display:block; font-size:1.3rem; font-weight:bold;">${timePart}</span><span style="display:block; font-size:0.75rem; color:#aaa; font-weight:normal; margin-top:2px;">${datePart}</span>`;
+                }
+            });
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const from = urlParams.get('from') || 'Mumbai';
+            const to = urlParams.get('to') || 'Pune';
+            
+            const fromClean = from.split('(')[0].trim();
+            const toClean = to.split('(')[0].trim();
+
+            // Update Summary Card Route
+            document.querySelector('.search-summary h2').innerText = `${fromClean} → ${toClean}`;
+
+            // Update Stations in Bus Cards
+            document.querySelectorAll('.bus-card').forEach(card => {
+                const stations = card.querySelectorAll('.time-route .station');
+                if (stations.length >= 2) {
+                    stations[0].innerText = fromClean;
+                    stations[1].innerText = toClean;
+                }
+            });
+
+            // Attach dynamic event listeners to all seats
             document.querySelectorAll('.seat-selection-panel').forEach(panel => {
                 const cardId = panel.id.replace('seats-panel-', '');
                 panel.querySelectorAll('.seat').forEach(seat => {
@@ -757,6 +1049,8 @@
                     });
                 });
             });
+
+            applyFilters();
         });
     </script>
 </body>
