@@ -485,7 +485,7 @@
                         </div>
                     </div>
                     <div class="avail-grid">
-                        <div class="avail-box" onclick="selectClass('db-{{ t.id }}', '{{ t.class_type }}', 'AVAILABLE-{{ t.seats }}', {{ t.fare }}, this)">
+                        <div class="avail-box" onclick="selectClass('db-{{ t.id }}', '{{ t.class_type }}', 'AVAILABLE-{{ t.seats }}', Number('{{ t.fare }}'), this)">
                             <div class="class-name">{{ t.class_type }}</div>
                             <div class="status-text status-available">AVAILABLE-{{ t.seats }}</div>
                             <div class="fare-text">₹{{ t.fare }}</div>

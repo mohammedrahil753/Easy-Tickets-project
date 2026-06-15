@@ -467,7 +467,7 @@
                             <div class="fare">₹{{ f.fare }}</div>
                             <div class="baggage">Check-in: {{ f.check_in }} &nbsp;·&nbsp; Cabin: {{ f.cabin }}</div>
                         </div>
-                        <button class="action-btn" onclick="bookFlight('{{ f.airline }}', '{{ f.flight_number }}', {{ f.fare }})">Book Flight</button>
+                        <button class="action-btn" onclick="bookFlight('{{ f.airline }}', '{{ f.flight_number }}', Number('{{ f.fare }}'))">Book Flight</button>
                     </div>
                 </div>
                 <div class="card-details-toggle">
