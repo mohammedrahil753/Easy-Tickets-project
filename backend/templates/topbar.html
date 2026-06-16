@@ -73,19 +73,95 @@
         border-color: #d3a307;
         color: #d3a307;
     }
+
+    /* HAMBURGER TOGGLE BUTTON */
+    .mobile-nav-toggle {
+        display: none;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 24px;
+        height: 17px;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+        padding: 0;
+        z-index: 1001;
+        outline: none;
+    }
+
+    .mobile-nav-toggle span {
+        width: 100%;
+        height: 3px;
+        background-color: #fff;
+        border-radius: 2px;
+        transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .mobile-nav-toggle.active span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+        background-color: #d3a307;
+    }
+
+    .mobile-nav-toggle.active span:nth-child(2) {
+        opacity: 0;
+    }
+
+    .mobile-nav-toggle.active span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+        background-color: #d3a307;
+    }
+
+    /* RESPONSIVE TOPBAR STYLES */
+    @media (max-width: 768px) {
+        .mobile-nav-toggle {
+            display: flex;
+        }
+        .admin-topbar {
+            padding: 0 15px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .logged-in-label {
+            display: none;
+        }
+        .admin-topbar-user::before {
+            content: "👤";
+            margin-right: 4px;
+            font-size: 0.95rem;
+        }
+        .admin-topbar-btn {
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
+        .admin-topbar-title {
+            font-size: 1rem;
+        }
+        .admin-topbar-actions {
+            gap: 12px;
+        }
+    }
 </style>
 
 <div class="admin-topbar">
-    <!-- TITLE/PATH -->
-    <div class="admin-topbar-title">
-        <span>⚙️</span> Control Center
+    <div style="display: flex; align-items: center; gap: 12px;">
+        <!-- HAMBURGER BUTTON FOR MOBILE -->
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Toggle Navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+        <!-- TITLE/PATH -->
+        <div class="admin-topbar-title">
+            <span>⚙️</span> Control Center
+        </div>
     </div>
 
     <!-- RIGHT SECTION ACTIONS -->
     <div class="admin-topbar-actions">
         <!-- USER STATE -->
         <div class="admin-topbar-user">
-            Logged in as: <span class="admin-topbar-user-name">{{ user_name }}</span>
+            <span class="logged-in-label">Logged in as:</span> <span class="admin-topbar-user-name">{{ user_name }}</span>
         </div>
 
         <!-- VISIT SITE BUTTON -->

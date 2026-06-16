@@ -209,6 +209,22 @@
         .transport-container { padding: 24px 16px; }
         .card-details { grid-template-columns: 1fr 1fr; }
     }
+
+    @media (max-width: 450px) {
+        .card-details { grid-template-columns: 1fr; }
+        .card-top {
+            flex-direction: column;
+            align-items: stretch;
+            gap: 15px;
+        }
+        .card-top div[style*="display: flex"] {
+            width: 100%;
+        }
+        .btn-edit, .btn-delete {
+            flex: 1;
+            justify-content: center;
+        }
+    }
 </style>
 {% endblock %}
 

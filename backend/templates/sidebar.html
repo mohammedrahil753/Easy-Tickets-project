@@ -130,8 +130,20 @@
     /* MOBILE TOGGLE BEHAVIOR (RESPONSIVENESS) */
     @media (max-width: 768px) {
         .admin-sidebar {
-            display: none;
-            /* Can be hidden or toggled on smaller viewports */
+            position: fixed;
+            top: 0;
+            left: -280px;
+            width: 280px;
+            height: 100vh;
+            min-height: 100vh;
+            z-index: 1000;
+            transition: left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(8, 8, 28, 0.98);
+            box-shadow: 10px 0 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .admin-sidebar.active {
+            left: 0;
         }
     }
 </style>

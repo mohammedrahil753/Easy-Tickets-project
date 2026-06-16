@@ -43,11 +43,41 @@
             align-items: flex-start;
             padding: 40px 20px;
         }
+
+        /* MOBILE OVERLAY */
+        .admin-sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            z-index: 999;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .admin-sidebar-overlay.active {
+            display: block;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .admin-content-area {
+                padding: 20px 12px;
+            }
+        }
     </style>
     {% block extra_css %}{% endblock %}
 </head>
 
 <body>
+
+    <!-- OVERLAY FOR MOBILE DRAWER -->
+    <div class="admin-sidebar-overlay" id="sidebarOverlay"></div>
 
     <!-- INCLUDE REUSABLE SIDEBAR -->
     {% include 'sidebar.html' %}
@@ -66,6 +96,43 @@
 
     </div>
 
+    <!-- MOBILE NAVIGATION TOGGLE JS -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const toggleBtn = document.getElementById('mobileNavToggle');
+            const sidebar = document.querySelector('.admin-sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            function toggleSidebar() {
+                if (toggleBtn) toggleBtn.classList.toggle('active');
+                if (sidebar) sidebar.classList.toggle('active');
+                if (overlay) overlay.classList.toggle('active');
+                
+                if (sidebar && sidebar.classList.contains('active')) {
+                    document.body.style.overflow = 'hidden';
+                } else {
+                    document.body.style.overflow = '';
+                }
+            }
+
+            if (toggleBtn) {
+                toggleBtn.addEventListener('click', toggleSidebar);
+            }
+            if (overlay) {
+                overlay.addEventListener('click', toggleSidebar);
+            }
+
+            // Close sidebar when clicking any navigation link on mobile
+            const sidebarLinks = document.querySelectorAll('.admin-sidebar-item a, .admin-sidebar-logout');
+            sidebarLinks.forEach(link => {
+                link.addEventListener('click', () => {
+                    if (window.innerWidth <= 768) {
+                        toggleSidebar();
+                    }
+                });
+            });
+        });
+    </script>
 </body>
 
 </html>

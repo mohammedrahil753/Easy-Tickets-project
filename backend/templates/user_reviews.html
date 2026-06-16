@@ -185,6 +185,41 @@
         margin-bottom: 15px;
         display: block;
     }
+
+    /* RESPONSIVE DESIGN */
+    @media (max-width: 768px) {
+        .reviews-container {
+            padding: 20px 15px;
+            border-radius: 12px;
+        }
+
+        .reviews-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .reviews-title {
+            font-size: 1.8rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            font-size: 0.85rem;
+        }
+
+        .action-btn-group {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            width: 100%;
+            justify-content: center;
+        }
+    }
 </style>
 {% endblock %}
 
