@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Outfit:wght@300..800&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Nunito:wght@300..800&display=swap"
         rel="stylesheet">
     <style>
         * {
@@ -26,7 +26,7 @@
 
         body {
             background-color: #000;
-            font-family: 'Outfit', sans-serif;
+            font-family: 'Nunito', sans-serif;
             color: #fff;
             animation: pageLoad 0.8s ease-out;
             min-height: 100vh;
@@ -73,9 +73,10 @@
 
         .connect h3 {
             color: #fff;
-            font-family: 'Dancing Script', cursive;
-            font-size: 30px;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(1.1rem, 3.5vw, 1.8rem);
             margin: 0;
+            text-align: center;
         }
 
         .profile img {
@@ -94,7 +95,7 @@
         .profile h3 {
             margin: 0;
             font-size: 18px;
-            font-family: 'Dancing Script', cursive;
+            font-family: 'Nunito', sans-serif;
         }
 
         .profile a:hover {
@@ -125,7 +126,7 @@
         }
 
         .card-title-custom {
-            font-family: 'Dancing Script', cursive;
+            font-family: 'Nunito', sans-serif;
             font-size: 1.8rem;
             color: #d3a307;
             margin-bottom: 20px;
@@ -321,8 +322,8 @@
             width: 100%;
             padding: 15px;
             border-radius: 8px;
-            font-family: 'Dancing Script', cursive;
-            font-size: 1.5rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.25rem;
             cursor: pointer;
             transition: background 0.3s, transform 0.2s, box-shadow 0.2s;
             margin-top: 10px;
@@ -338,8 +339,8 @@
         /* PAYMENT SUMMARY */
         .summary-title {
             color: #d3a307;
-            font-family: 'Dancing Script', cursive;
-            font-size: 1.5rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: 1.25rem;
             margin-bottom: 15px;
             border-bottom: 1px dashed #1a1a4d;
             padding-bottom: 8px;
@@ -520,13 +521,22 @@
 
         .footer h3 {
             margin: 0;
-            font-size: 24px;
+            font-size: 20px;
+            transition: color 0.3s ease;
         }
 
         @media (max-width: 768px) {
             .checkout-container {
                 grid-template-columns: 1fr;
             }
+            .footer h3 { font-size: 14px; }
+            .footer img { height: 20px; }
+            .footer { padding: 10px 10px; }
+        }
+
+        @media (max-width: 480px) {
+            .footer h3 { font-size: 12px; }
+            .footer img { height: 18px; }
         }
     </style>
 </head>
@@ -538,11 +548,8 @@
         <div class="logo">
             <img src="{% static 'destination.png' %}" alt="Logo">
             <div class="logo-text">
-                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">
-                    EASY</p>
-                <p
-                    style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">
-                    Tickets</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;font-weight:bold;line-height:1.3;margin:0;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;font-weight:bold;line-height:1.3;margin:0;">Tickets</p>
             </div>
         </div>
         <div class="connect">
@@ -551,7 +558,7 @@
         <div class="profile">
             <a href="javascript:history.back()">
                 <img src="{% static 'home (1).png' %}" alt="Back">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back to Booking</h3>
+                <h3 style="font-family:'Nunito',sans-serif;font-size:18px;">⬅ Back to Booking</h3>
             </a>
         </div>
     </div>
@@ -690,7 +697,7 @@
         <div class="otp-card" id="processing-loader" style="display:none;">
             <div class="spinner-custom" id="payment-spinner"></div>
             <div class="success-tick" id="payment-success">✔</div>
-            <h4 id="status-text" style="font-family:'Dancing Script',cursive; font-size:1.8rem; color:#d3a307;">
+            <h4 id="status-text" style="font-family:'Nunito',sans-serif; font-size:1.5rem; color:#d3a307;">
                 Processing secure transaction...</h4>
             <p id="sub-status-text" style="color:#aaa; font-size:0.9rem; margin-top:5px;">Please do not refresh or press
                 back.</p>
@@ -702,25 +709,25 @@
         <div>
             <a href="{% url 'home' %}">
                 <img src="{% static 'home (1).png' %}" alt="Home">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Home</h3>
+                <h3 style="font-family:'Nunito',sans-serif;">Home</h3>
             </a>
         </div>
         <div>
             <a href="{% url 'bookings' %}">
                 <img src="{% static 'briefcase.png' %}" alt="Bookings">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Bookings</h3>
+                <h3 style="font-family:'Nunito',sans-serif;">Bookings</h3>
             </a>
         </div>
         <div>
             <a href="{% url 'contact' %}">
                 <img src="{% static 'smartphone.png' %}" alt="Contacts">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Contact</h3>
+                <h3 style="font-family:'Nunito',sans-serif;">Contact</h3>
             </a>
         </div>
         <div>
             <a href="{% url 'reviews' %}">
                 <img src="{% static 'evaluation.png' %}" alt="Reviews">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:24px;">Reviews</h3>
+                <h3 style="font-family:'Nunito',sans-serif;">Reviews</h3>
             </a>
         </div>
     </div>

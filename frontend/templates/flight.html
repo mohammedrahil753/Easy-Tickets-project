@@ -9,12 +9,12 @@
     <link rel="icon" type="image/x-icon" href="{% static 'online-booking.png' %}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400..700&family=Nunito:wght@300..800&display=swap" rel="stylesheet">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
             background-color: #000;
-            font-family: Arial, sans-serif;
+            font-family: 'Nunito', sans-serif;
             color: #fff;
             animation: pageLoad 0.8s ease-out;
         }
@@ -37,7 +37,12 @@
         .logo { display: flex; align-items: center; gap: 10px; }
         .logo img { height: 40px; }
         .logo-text p { margin: 0; font-size: 18px; }
-        .connect h3 { color: #fff; font-family: 'Dancing Script', cursive; font-size: 36px; margin: 0; }
+        .connect h3 {
+            color: #fff;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(1.2rem, 3.5vw, 1.8rem);
+            margin: 0;
+        }
         .profile img {
             height: 30px;
             transition: transform 0.3s ease;
@@ -54,7 +59,7 @@
         .profile h3 {
             margin: 0;
             font-size: 18px;
-            font-family: 'Dancing Script', cursive;
+            font-family: 'Nunito', sans-serif;
             color: #fff;
             transition: color 0.3s ease;
         }
@@ -80,14 +85,14 @@
             to { opacity: 1; transform: translateY(0); }
         }
         .hero h1 {
-            font-family: 'Dancing Script', cursive;
-            font-size: 3.2rem;
+            font-family: 'Nunito', sans-serif;
+            font-size: clamp(2rem, 4vw, 2.6rem);
             color: #776a6ace;
             letter-spacing: 2px;
         }
         .hero p {
             color: #ccc; font-size: 1rem; margin-top: 8px;
-            font-family: 'Dancing Script', cursive;
+            font-family: 'Nunito', sans-serif;
         }
  
         /* SEARCH FORM */
@@ -102,7 +107,7 @@
         }
         .trip-toggle label {
             display: flex; align-items: center; gap: 8px; cursor: pointer;
-            font-family: 'Dancing Script', cursive; font-size: 18px; color: #fff;
+            font-family: 'Nunito', sans-serif; font-size: 18px; color: #fff;
         }
         .trip-toggle input[type="radio"] { accent-color: #d3a307; width: 18px; height: 18px; }
         .form-card {
@@ -122,7 +127,7 @@
         .form-row.four  { grid-template-columns: 1fr 1fr 1fr 1fr; }
         .form-group { display: flex; flex-direction: column; gap: 6px; }
         .form-group label {
-            font-family: 'Dancing Script', cursive; font-size: 16px; color: #d3a307;
+            font-family: 'Nunito', sans-serif; font-size: 16px; color: #d3a307;
         }
         .form-group input, .form-group select {
             background: #111130; border: 1px solid #334; border-radius: 8px;
@@ -138,7 +143,7 @@
  
         .search-btn {
             width: 100%; padding: 14px; background: navy; color: #fff; border: none;
-            border-radius: 10px; font-family: 'Dancing Script', cursive; font-size: 22px;
+            border-radius: 10px; font-family: 'Nunito', sans-serif; font-size: 22px;
             cursor: pointer; margin-top: 10px; transition: background 0.3s, transform 0.2s;
         }
         .search-btn:hover { background: #0000cd; transform: translateY(-2px); }
@@ -146,7 +151,7 @@
         /* SECTIONS */
         .section { padding: 30px 20px; max-width: 1100px; margin: 0 auto; }
         .section h2 {
-            font-family: 'Dancing Script', cursive; font-size: 2rem; color: #fff;
+            font-family: 'Nunito', sans-serif; font-size: 2rem; color: #fff;
             margin-bottom: 20px; border-left: 4px solid #d3a307; padding-left: 12px;
         }
  
@@ -164,7 +169,7 @@
             border-color: #776a6ace;
         }
         .airline-card .plane-icon { font-size: 2.2rem; margin-bottom: 8px; }
-        .airline-card h5 { font-family: 'Dancing Script', cursive; font-size: 1rem; color: #fff; }
+        .airline-card h5 { font-family: 'Nunito', sans-serif; font-size: 1rem; color: #fff; }
         .airline-card .rating { color: #d3a307; font-size: 0.85rem; margin-top: 4px; }
         .airline-card p { font-size: 0.78rem; color: #888; margin-top: 4px; }
  
@@ -181,7 +186,7 @@
             transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,160,0.4);
             border-color: #776a6ace;
         }
-        .route-card h4 { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #d3a307; }
+        .route-card h4 { font-family: 'Nunito', sans-serif; font-size: 1.1rem; color: #d3a307; }
         .route-card .airline { font-size: 0.82rem; color: #aaa; margin-top: 4px; }
         .route-card .details { display: flex; justify-content: space-between; margin-top: 10px; }
         .route-card .duration { font-size: 0.82rem; color: #888; }
@@ -200,7 +205,7 @@
         .feature-card:nth-child(3) { animation-delay: 0.3s; }
         .feature-card:nth-child(4) { animation-delay: 0.4s; }
         .feature-card .icon { font-size: 2.2rem; margin-bottom: 10px; }
-        .feature-card h5 { font-family: 'Dancing Script', cursive; font-size: 1.1rem; color: #d3a307; }
+        .feature-card h5 { font-family: 'Nunito', sans-serif; font-size: 1.1rem; color: #d3a307; }
         .feature-card p { font-size: 0.82rem; color: #aaa; margin-top: 6px; }
  
         /* FOOTER */
@@ -212,17 +217,23 @@
             display: flex; flex-direction: column; align-items: center; gap: 6px;
             color: #fff; text-decoration: none; transition: transform 0.3s;
         }
-        .footer a:hover { transform: translateY(-5px); }
-        .footer img { height: 30px; }
-        .footer h3 { font-family: 'Dancing Script', cursive; font-size: 24px; margin: 0; }
+        .footer a:hover h3 { color: #d3a307; }
+        .footer h3 { font-family: 'Nunito', sans-serif; font-size: 20px; margin: 0; transition: color 0.3s ease; }
  
         .divider { border: none; border-top: 1px solid #223; margin: 10px 20px; }
  
         @media (max-width: 767px) {
-            .hero h1 { font-size: 2rem; }
             .form-row, .form-row.three, .form-row.four, .passenger-row { grid-template-columns: 1fr; }
             .navbar { height: 60px; }
             .connect h3 { font-size: 22px; }
+            .footer h3 { font-size: 14px; }
+            .footer img { height: 20px; }
+            .footer { padding: 10px 10px; }
+        }
+        @media (max-width: 480px) {
+            .connect h3 { font-size: 18px; }
+            .footer h3 { font-size: 12px; }
+            .footer img { height: 18px; }
         }
         html { scroll-behavior: smooth; }
 
@@ -237,7 +248,7 @@
             border-radius: 12px;
             padding: 16px 24px;
             color: #fff;
-            font-family: 'Dancing Script', cursive;
+            font-family: 'Nunito', sans-serif;
             font-size: 20px;
             z-index: 9999;
             box-shadow: 0 8px 32px rgba(211, 163, 7, 0.25);
@@ -276,8 +287,8 @@
         <div class="logo">
             <img src="{% static 'destination.png' %}" alt="Logo">
             <div class="logo-text">
-                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;position:relative;top:5px;">EASY</p>
-                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;position:relative;bottom:5px;">Tickets</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:24px;color:#f10707;font-weight:bold;line-height:1.3;margin:0;">EASY</p>
+                <p style="font-family:'Dancing Script',cursive;font-size:14px;color:#d3a307;font-weight:bold;line-height:1.3;margin:0;">Tickets</p>
             </div>
         </div>
         <div class="connect">
@@ -286,7 +297,7 @@
         <div class="profile">
             <a href="{% url 'home' %}">
                 <img src="{% static 'home (1).png' %}" alt="Home">
-                <h3 style="font-family:'Dancing Script',cursive;font-size:18px;">⬅ Back To Home</h3>
+                <h3 style="font-family:'Nunito',sans-serif;font-size:18px;">⬅ Back To Home</h3>
             </a>
         </div>
     </div>

@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
-        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;600&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Outfit:wght@400;600;700&display=swap"
         rel="stylesheet">
     <style>
         * {
@@ -18,13 +18,17 @@
             box-sizing: border-box;
         }
 
+        html {
+            height: 100%;
+        }
+
         body {
             display: flex;
-            min-height: 100vh;
+            height: 100vh;
             background: radial-gradient(circle at center, #0a0a28 0%, #000005 100%);
             font-family: 'Outfit', sans-serif;
             color: #fff;
-            overflow-x: hidden;
+            overflow: hidden;
         }
 
         /* MAIN COLUMN SYSTEM */
@@ -32,8 +36,9 @@
             flex-grow: 1;
             display: flex;
             flex-direction: column;
-            min-height: 100vh;
+            height: 100vh;
             overflow-y: auto;
+            overflow-x: hidden;
         }
 
         .admin-content-area {
@@ -107,11 +112,14 @@
                 if (toggleBtn) toggleBtn.classList.toggle('active');
                 if (sidebar) sidebar.classList.toggle('active');
                 if (overlay) overlay.classList.toggle('active');
-                
+
+                const mainWindow = document.querySelector('.admin-main-window');
                 if (sidebar && sidebar.classList.contains('active')) {
-                    document.body.style.overflow = 'hidden';
+                    // Lock main content scroll while sidebar is open
+                    if (mainWindow) mainWindow.style.overflowY = 'hidden';
                 } else {
-                    document.body.style.overflow = '';
+                    // Restore main content scroll when sidebar is closed
+                    if (mainWindow) mainWindow.style.overflowY = 'auto';
                 }
             }
 
