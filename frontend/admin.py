@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Booking, Transaction, Review, ContactRequest
+from .models import Booking, Transaction, Review, ContactRequest, FrontendUser
 
 @admin.register(Booking)
 class BookingAdmin(admin.ModelAdmin):
@@ -24,4 +24,10 @@ class ContactRequestAdmin(admin.ModelAdmin):
     list_display = ('name', 'email', 'category', 'subject', 'ticket_id', 'created_at')
     list_filter = ('category', 'created_at')
     search_fields = ('name', 'email', 'subject', 'ticket_id', 'message')
+
+@admin.register(FrontendUser)
+class FrontendUserAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name', 'email', 'mobile', 'created_at')
+    search_fields = ('name', 'email', 'mobile')
+    list_filter = ('created_at',)
 
